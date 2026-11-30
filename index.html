@@ -2,210 +2,271 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>Extended Periodic Table &amp; 2πn Polar Lattice (Z = 1–172)</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; }
   :root {
     --bg: #0b0f19;
-    --panel: #111827;
-    --panel-alt: #161f33;
-    --border: #263147;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
+    --panel: #131a2a;
+    --panel-border: #232f48;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
     --accent: #38bdf8;
-    --s-bg: #7f1d1d; --s-bd: #ef4444; --s-tx: #fecaca;
-    --p-bg: #064e3b; --p-bd: #10b981; --p-tx: #a7f3d0;
-    --d-bg: #1e3a8a; --d-bd: #3b82f6; --d-tx: #bfdbfe;
-    --f-bg: #78350f; --f-bd: #f59e0b; --f-tx: #fde68a;
-    --g-bg: #4c1d95; --g-bd: #a855f7; --g-tx: #e9d5ff;
+    --s-color: #ef4444;
+    --p-color: #10b981;
+    --d-color: #3b82f6;
+    --f-color: #f59e0b;
+    --g-color: #a855f7;
+    --prime-ring: #facc15;
   }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
     margin: 0;
     padding: 0;
     width: 100%;
-    min-height: 100vh;
+    max-width: 100vw;
+    overflow-x: hidden;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
   }
+
   .app-shell {
-    max-width: 1680px;
     width: 100%;
+    max-width: 1680px;
     margin: 0 auto;
-    padding: 16px 20px 28px;
+    padding: 14px 16px 28px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
+
+  /* Header */
   header {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 14px 16px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 18px;
+    justify-content: space-between;
+    gap: 10px;
   }
-  .title-wrap h1 {
+
+  .title-block h1 {
     margin: 0;
-    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    font-size: clamp(1.1rem, 2.5vw, 1.55rem);
     font-weight: 700;
     letter-spacing: -0.01em;
+    color: #f8fafc;
   }
-  .title-wrap p {
-    margin: 4px 0 0;
+
+  .title-block p {
+    margin: 3px 0 0;
     font-size: 0.85rem;
     color: var(--muted);
   }
-  .zenodo-pill {
+
+  .zenodo-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 12px;
-    border-radius: 999px;
+    padding: 8px 12px;
+    border-radius: 8px;
     background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    border: 1px solid rgba(56, 189, 248, 0.35);
     color: #7dd3fc;
     text-decoration: none;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    white-space: nowrap;
-    transition: background 0.15s;
+    min-height: 40px;
+    transition: background 0.15s ease;
   }
-  .zenodo-pill:hover { background: rgba(56, 189, 248, 0.22); }
 
-  .toolbar {
+  .zenodo-badge:hover {
+    background: rgba(56, 189, 248, 0.22);
+  }
+
+  /* Controls Bar - Mobile Friendly Horizontal Scroll or Wrap */
+  .controls-bar {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 10px 12px;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
     align-items: center;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 14px;
+    gap: 10px;
   }
-  .btn-group {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    background: var(--bg);
-    padding: 4px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-  }
-  button {
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid transparent;
-    padding: 6px 11px;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
-  button.active {
-    background: #1e293b;
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .block-btn[data-block="s"].active { background: var(--s-bg); border-color: var(--s-bd); color: var(--s-tx); }
-  .block-btn[data-block="p"].active { background: var(--p-bg); border-color: var(--p-bd); color: var(--p-tx); }
-  .block-btn[data-block="d"].active { background: var(--d-bg); border-color: var(--d-bd); color: var(--d-tx); }
-  .block-btn[data-block="f"].active { background: var(--f-bg); border-color: var(--f-bd); color: var(--f-tx); }
-  .block-btn[data-block="g"].active { background: var(--g-bg); border-color: var(--g-bd); color: var(--g-tx); }
 
-  .toggle-pill {
-    display: inline-flex;
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 6px 11px;
-    border-radius: 8px;
-    background: var(--bg);
-    border: 1px solid var(--border);
+  }
+
+  .control-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+
+  button, .pill-btn {
+    background: #1e293b;
     color: var(--text);
-    font-size: 0.8rem;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.83rem;
     font-weight: 600;
     cursor: pointer;
-    user-select: none;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    touch-action: manipulation;
   }
-  .toggle-pill input { accent-color: var(--accent); cursor: pointer; }
 
+  button:hover {
+    background: #283548;
+    border-color: #475569;
+  }
+
+  button.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  .block-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Main Workspace */
   .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 330px;
     gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1120px) {
+
+  @media (max-width: 1024px) {
     .workspace {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
+  /* Interactive Stage */
   .stage-card {
     background: var(--panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--panel-border);
     border-radius: 12px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
-  .stage-header {
+
+  .stage-toolbar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--panel-border);
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
     gap: 8px;
-    padding: 10px 14px;
-    background: var(--panel-alt);
-    border-bottom: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .zoom-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .zoom-controls button {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 4px 9px;
-    font-size: 0.8rem;
-  }
-  .zoom-controls button:hover { border-color: var(--accent); }
-  .zoom-readout {
-    min-width: 48px;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.78rem;
+    background: #0f1624;
   }
 
-  /* Interactive Pan + Zoom Viewport */
-  .pan-zoom-viewport {
+  .zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .zoom-controls button {
+    min-width: 40px;
+    padding: 6px 10px;
+  }
+
+  .zoom-readout {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    min-width: 46px;
+    text-align: center;
+  }
+
+  .gesture-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .viewport {
     position: relative;
     width: 100%;
-    height: min(72vh, 720px);
-    min-height: 440px;
+    height: 68vh;
+    min-height: 420px;
+    max-height: 780px;
     overflow: hidden;
-    background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
+    background: radial-gradient(circle at center, #11192c 0%, #090d16 100%);
     cursor: grab;
+    touch-action: none; /* Enables custom 1-finger pan and 2-finger pinch-to-zoom */
     user-select: none;
-    touch-action: none;
   }
-  .pan-zoom-viewport.dragging { cursor: grabbing; }
-  .pan-zoom-stage {
+
+  .viewport:active {
+    cursor: grabbing;
+  }
+
+  @media (max-width: 640px) {
+    .viewport {
+      height: 56vh;
+      min-height: 360px;
+    }
+    .app-shell {
+      padding: 10px 10px 24px;
+    }
+    .controls-bar {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .control-group {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .control-group::-webkit-scrollbar {
+      display: none;
+    }
+    button {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+  }
+
+  .transform-layer {
     position: absolute;
     top: 0;
     left: 0;
@@ -213,486 +274,556 @@
     will-change: transform;
   }
 
-  /* 32-Column Grid Layout */
-  .grid-canvas {
-    padding: 20px;
-    display: inline-flex;
-    flex-direction: column;
-    gap: 18px;
+  /* 32-Column Grid Styling */
+  .ptable-container {
+    padding: 24px;
+    display: inline-block;
   }
-  .pt-grid {
+
+  .ptable-grid {
     display: grid;
-    grid-template-columns: 34px repeat(32, 44px);
+    grid-template-columns: 36px repeat(32, 46px);
+    grid-auto-rows: 52px;
     gap: 4px;
-    align-items: center;
   }
-  .col-hdr, .row-hdr {
-    text-align: center;
-    font-size: 0.7rem;
+
+  .col-header, .row-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
     font-weight: 700;
     color: var(--muted);
   }
+
   .el-cell {
-    width: 44px;
-    height: 48px;
     border-radius: 6px;
-    border: 1px solid var(--border);
-    padding: 3px 2px;
+    padding: 3px 4px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    align-items: center;
     cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     position: relative;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
   }
+
   .el-cell:hover {
-    transform: translateY(-2px) scale(1.06);
+    transform: scale(1.08);
     z-index: 10;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
   }
+
   .el-cell.selected {
-    outline: 2px solid #ffffff;
-    outline-offset: 1px;
+    outline: 2.5px solid #ffffff;
     z-index: 12;
   }
-  .el-cell.dimmed { opacity: 0.2; }
-  .el-cell.unknown { border-style: dashed; }
-  .el-cell.prime-hl {
-    box-shadow: inset 0 0 0 1.5px #facc15, 0 0 8px rgba(250, 204, 21, 0.35);
+
+  .el-cell.dimmed {
+    opacity: 0.18;
   }
+
+  .el-cell.unknown {
+    border-style: dashed;
+  }
+
+  .el-cell.prime-highlight {
+    box-shadow: inset 0 0 0 2px var(--prime-ring);
+  }
+
   .el-z {
-    font-size: 0.62rem;
-    line-height: 1;
-    opacity: 0.9;
-    font-variant-numeric: tabular-nums;
-  }
-  .el-sym {
-    font-size: 0.85rem;
+    font-size: 0.65rem;
     font-weight: 700;
+    opacity: 0.9;
+    line-height: 1;
+  }
+
+  .el-sym {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-align: center;
     line-height: 1.05;
   }
+
   .el-sub {
-    font-size: 0.54rem;
+    font-size: 0.56rem;
+    text-align: center;
+    opacity: 0.85;
     line-height: 1;
-    opacity: 0.8;
   }
 
-  .blk-s { background: var(--s-bg); border-color: var(--s-bd); color: var(--s-tx); }
-  .blk-p { background: var(--p-bg); border-color: var(--p-bd); color: var(--p-tx); }
-  .blk-d { background: var(--d-bg); border-color: var(--d-bd); color: var(--d-tx); }
-  .blk-f { background: var(--f-bg); border-color: var(--f-bd); color: var(--f-tx); }
-  .blk-g { background: var(--g-bg); border-color: var(--g-bd); color: var(--g-tx); }
+  .block-s { background: rgba(239, 68, 68, 0.26); border-color: rgba(239, 68, 68, 0.65); }
+  .block-p { background: rgba(16, 185, 129, 0.26); border-color: rgba(16, 185, 129, 0.65); }
+  .block-d { background: rgba(59, 130, 246, 0.26); border-color: rgba(59, 130, 246, 0.65); }
+  .block-f { background: rgba(245, 158, 11, 0.26); border-color: rgba(245, 158, 11, 0.65); }
+  .block-g { background: rgba(168, 85, 247, 0.28); border-color: rgba(168, 85, 247, 0.75); }
 
-  .g-anchor {
-    background: linear-gradient(135deg, #4c1d95, #6d28d9);
-    border: 1.5px solid #c084fc;
-    color: #f3e8ff;
-  }
-
-  .extracted-box {
-    display: inline-flex;
+  .g-anchor-cell {
+    background: rgba(168, 85, 247, 0.35);
+    border: 1.5px dashed #c084fc;
+    border-radius: 6px;
+    display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: rgba(76, 29, 149, 0.16);
-    border: 1px solid rgba(168, 85, 247, 0.45);
-    margin-left: 38px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: #e9d5ff;
+    text-align: center;
+    padding: 2px;
   }
-  .extracted-title {
+
+  .g-anchor-cell:hover {
+    background: rgba(168, 85, 247, 0.55);
+  }
+
+  .g-section-wrap {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed #334155;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .g-section-label {
     font-size: 0.78rem;
     font-weight: 700;
     color: #d8b4fe;
+    min-width: 110px;
   }
-  .extracted-row {
-    display: flex;
+
+  .g-row-grid {
+    display: grid;
+    grid-template-columns: repeat(18, 46px);
+    grid-auto-rows: 52px;
     gap: 4px;
   }
 
-  /* Polar Spiral SVG */
-  #polar-svg {
-    display: block;
-    width: 960px;
-    height: 960px;
+  /* Quick Jump Nav Bar for Mobile & Desktop */
+  .quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #0f1624;
+    border-top: 1px solid var(--panel-border);
   }
-  .polar-node {
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .polar-node.dimmed { opacity: 0.16; }
 
-  /* Inspector Sidebar */
-  .inspector {
+  .quick-nav button {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    background: #172033;
+  }
+
+  /* Inspector Panel */
+  .inspector-card {
     background: var(--panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--panel-border);
     border-radius: 12px;
     padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
-  .hero-tile {
+
+  .inspector-header {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--panel-border);
   }
-  .hero-badge {
-    width: 62px;
-    height: 62px;
+
+  .inspector-tile {
+    width: 64px;
+    height: 64px;
     border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid currentColor;
+    border: 2px solid rgba(255,255,255,0.25);
     flex-shrink: 0;
   }
-  .hero-badge .hz { font-size: 0.75rem; font-weight: 600; }
-  .hero-badge .hsym { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
-  .hero-meta h2 { margin: 0; font-size: 1.1rem; }
-  .hero-meta span { font-size: 0.78rem; color: var(--muted); }
+
+  .inspector-tile .big-z { font-size: 0.75rem; font-weight: 700; }
+  .inspector-tile .big-sym { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+
+  .inspector-title h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #f8fafc;
+  }
+
+  .inspector-title span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
 
   .spec-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
+
   .spec-item {
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: #0f1624;
+    border: 1px solid #1e293b;
     border-radius: 8px;
     padding: 8px 10px;
   }
-  .spec-item label {
-    display: block;
-    font-size: 0.68rem;
+
+  .spec-item .k {
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--muted);
-    margin-bottom: 2px;
+    display: block;
   }
-  .spec-item strong {
-    font-size: 0.88rem;
-    color: var(--text);
+
+  .spec-item .v {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #f1f5f9;
   }
-  .note-box {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--muted);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
+
+  .nav-arrows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
+
   footer {
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--muted);
     padding-top: 4px;
   }
-  footer a { color: #7dd3fc; text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
+
+  footer a {
+    color: #7dd3fc;
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
 <div class="app-shell">
   <header>
-    <div class="title-wrap">
+    <div class="title-block">
       <h1>Extended Periodic Table &amp; 2πn Polar Lattice (Z = 1–172)</h1>
-      <p>Programmatic mapping of the Z integer lattice across orbital blocks (s, p, d, f, g) • Drag to pan, scroll wheel or buttons to zoom</p>
+      <p>Interactive Quantum Integer Lattice · Madelung (n + ℓ) &amp; Pyykkö Relativistic Ordering</p>
     </div>
-    <a class="zenodo-pill" href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">
-      Resonant Mechanics — Zenodo Record 21976120 ↗
+    <a class="zenodo-badge" href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">
+      ↗ Resonant Mechanics (Zenodo)
     </a>
   </header>
 
-  <div class="toolbar">
-    <div class="btn-group" role="group" aria-label="View Mode">
-      <button id="view-grid-btn" class="active" onclick="setView('grid')">32-Column Grid</button>
-      <button id="view-polar-btn" onclick="setView('polar')">2πn Polar Spiral</button>
+  <div class="controls-bar">
+    <div class="control-group">
+      <span class="control-label">View:</span>
+      <button id="btnViewGrid" class="active">32-Col Grid</button>
+      <button id="btnViewPolar">2πn Polar Spiral</button>
     </div>
 
-    <div class="btn-group" role="group" aria-label="Quantum Model">
-      <button id="model-madelung-btn" class="active" onclick="setModel('madelung')">Madelung (Z = 1–168)</button>
-      <button id="model-pyykko-btn" onclick="setModel('pyykko')">Pyykkö Relativistic (Z = 1–172)</button>
+    <div class="control-group">
+      <span class="control-label">Model:</span>
+      <button id="btnModelMadelung" class="active">Madelung (1–168)</button>
+      <button id="btnModelPyykko">Pyykkö Relativistic (1–172)</button>
     </div>
 
-    <div class="btn-group" role="group" aria-label="Block Filter">
-      <button class="block-btn active" data-block="all" onclick="setBlockFilter('all')">All Blocks</button>
-      <button class="block-btn" data-block="s" onclick="setBlockFilter('s')">s-block</button>
-      <button class="block-btn" data-block="p" onclick="setBlockFilter('p')">p-block</button>
-      <button class="block-btn" data-block="d" onclick="setBlockFilter('d')">d-block</button>
-      <button class="block-btn" data-block="f" onclick="setBlockFilter('f')">f-block</button>
-      <button class="block-btn" data-block="g" onclick="setBlockFilter('g')">5g-block</button>
+    <div class="control-group">
+      <span class="control-label">Filter:</span>
+      <button class="filter-btn active" data-block="all">All</button>
+      <button class="filter-btn" data-block="s"><span class="block-dot" style="background:var(--s-color)"></span>s</button>
+      <button class="filter-btn" data-block="p"><span class="block-dot" style="background:var(--p-color)"></span>p</button>
+      <button class="filter-btn" data-block="d"><span class="block-dot" style="background:var(--d-color)"></span>d</button>
+      <button class="filter-btn" data-block="f"><span class="block-dot" style="background:var(--f-color)"></span>f</button>
+      <button class="filter-btn" data-block="g"><span class="block-dot" style="background:var(--g-color)"></span>5g</button>
     </div>
 
-    <label class="toggle-pill">
-      <input type="checkbox" id="toggle-unknown" checked onchange="renderAll()">
-      Show Unknown Names (Z ≥ 119)
-    </label>
-
-    <label class="toggle-pill">
-      <input type="checkbox" id="toggle-primes" onchange="renderAll()">
-      Highlight Primes
-    </label>
+    <div class="control-group">
+      <button id="btnToggleUnknown" class="active">Show Unknown (Z ≥ 119)</button>
+      <button id="btnTogglePrimes">Highlight Primes</button>
+    </div>
   </div>
 
   <div class="workspace">
     <div class="stage-card">
-      <div class="stage-header">
-        <span id="stage-hint">Click &amp; drag anywhere to pan • Mouse wheel or buttons to zoom • Click any element or the 5g anchor to inspect</span>
+      <div class="stage-toolbar">
         <div class="zoom-controls">
-          <button onclick="zoomBy(0.85)" title="Zoom Out">−</button>
-          <span class="zoom-readout" id="zoom-pct">100%</span>
-          <button onclick="zoomBy(1.18)" title="Zoom In">+</button>
-          <button onclick="fitViewport()" title="Fit to Window">Fit</button>
-          <button onclick="resetViewport()" title="Reset 100%">100%</button>
+          <button id="btnZoomOut" aria-label="Zoom out">−</button>
+          <span class="zoom-readout" id="zoomReadout">100%</span>
+          <button id="btnZoomIn" aria-label="Zoom in">+</button>
+          <button id="btnZoomFit">Fit</button>
+          <button id="btnZoomReset">100%</button>
         </div>
+        <span class="gesture-hint">Drag to pan · Pinch or scroll to zoom · Tap element to inspect</span>
       </div>
 
-      <div class="pan-zoom-viewport" id="viewport">
-        <div class="pan-zoom-stage" id="stage">
-          <div id="grid-container" class="grid-canvas"></div>
-          <svg id="polar-svg" viewBox="-480 -480 960 960" style="display:none;"></svg>
-        </div>
+      <div class="viewport" id="viewport">
+        <div class="transform-layer" id="transformLayer"></div>
+      </div>
+
+      <div class="quick-nav" id="quickNav">
+        <span class="control-label" style="align-self:center;">Jump:</span>
+        <button data-jump="s-left">s-Block (Left)</button>
+        <button data-jump="f-center">f-Block (Center)</button>
+        <button data-jump="d-block">d-Block</button>
+        <button data-jump="p-right">p-Block (Right)</button>
+        <button data-jump="5g-row">Period 8 &amp; 5g</button>
       </div>
     </div>
 
-    <aside class="inspector" id="inspector"></aside>
+    <aside class="inspector-card" id="inspector">
+      <div class="inspector-header">
+        <div class="inspector-tile block-s" id="inspTile">
+          <span class="big-z" id="inspZ">1</span>
+          <span class="big-sym" id="inspSym">H</span>
+        </div>
+        <div class="inspector-title">
+          <h2 id="inspName">Hydrogen</h2>
+          <span id="inspStatus">Confirmed IUPAC Element</span>
+        </div>
+      </div>
+
+      <div class="spec-list">
+        <div class="spec-item">
+          <span class="k">Period / Ring (R)</span>
+          <span class="v" id="inspPeriod">Period 1</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">Subshell &amp; Block</span>
+          <span class="v" id="inspSubshell">1s (s-block)</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">2πn Circumference</span>
+          <span class="v" id="inspCirc">2π</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">Polar Angle (θ)</span>
+          <span class="v" id="inspTheta">π rad (180°)</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">32-Col Coordinate</span>
+          <span class="v" id="inspCoord">Row 1, Col 1</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">Prime Status</span>
+          <span class="v" id="inspPrime">Unit (Empty Product)</span>
+        </div>
+      </div>
+
+      <div class="nav-arrows">
+        <button id="btnPrevZ">← Prev Z</button>
+        <button id="btnNextZ">Next Z →</button>
+      </div>
+    </aside>
   </div>
 
   <footer>
-    Reference: <a href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">Resonant Mechanics — The Symphony of Existence (zenodo.org/records/21976120)</a>
+    Theoretical Framework Reference:
+    <a href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">
+      Resonant Mechanics — The Symphony of Existence (zenodo.org/records/21976120)
+    </a>
   </footer>
 </div>
 
 <script>
-const KNOWN_ELEMENTS = [
-  [1,"H","Hydrogen"],[2,"He","Helium"],
-  [3,"Li","Lithium"],[4,"Be","Beryllium"],[5,"B","Boron"],[6,"C","Carbon"],[7,"N","Nitrogen"],[8,"O","Oxygen"],[9,"F","Fluorine"],[10,"Ne","Neon"],
-  [11,"Na","Sodium"],[12,"Mg","Magnesium"],[13,"Al","Aluminium"],[14,"Si","Silicon"],[15,"P","Phosphorus"],[16,"S","Sulfur"],[17,"Cl","Chlorine"],[18,"Ar","Argon"],
-  [19,"K","Potassium"],[20,"Ca","Calcium"],[21,"Sc","Scandium"],[22,"Ti","Titanium"],[23,"V","Vanadium"],[24,"Cr","Chromium"],[25,"Mn","Manganese"],[26,"Fe","Iron"],[27,"Co","Cobalt"],[28,"Ni","Nickel"],[29,"Cu","Copper"],[30,"Zn","Zinc"],[31,"Ga","Gallium"],[32,"Ge","Germanium"],[33,"As","Arsenic"],[34,"Se","Selenium"],[35,"Br","Bromine"],[36,"Kr","Krypton"],
-  [37,"Rb","Rubidium"],[38,"Sr","Strontium"],[39,"Y","Yttrium"],[40,"Zr","Zirconium"],[41,"Nb","Niobium"],[42,"Mo","Molybdenum"],[43,"Tc","Technetium"],[44,"Ru","Ruthenium"],[45,"Rh","Rhodium"],[46,"Pd","Palladium"],[47,"Ag","Silver"],[48,"Cd","Cadmium"],[49,"In","Indium"],[50,"Sn","Tin"],[51,"Sb","Antimony"],[52,"Te","Tellurium"],[53,"I","Iodine"],[54,"Xe","Xenon"],
-  [55,"Cs","Caesium"],[56,"Ba","Barium"],[57,"La","Lanthanum"],[58,"Ce","Cerium"],[59,"Pr","Praseodymium"],[60,"Nd","Neodymium"],[61,"Pm","Promethium"],[62,"Sm","Samarium"],[63,"Eu","Europium"],[64,"Gd","Gadolinium"],[65,"Tb","Terbium"],[66,"Dy","Dysprosium"],[67,"Ho","Holmium"],[68,"Er","Erbium"],[69,"Tm","Thulium"],[70,"Yb","Ytterbium"],[71,"Lu","Lutetium"],[72,"Hf","Hafnium"],[73,"Ta","Tantalum"],[74,"W","Tungsten"],[75,"Re","Rhenium"],[76,"Os","Osmium"],[77,"Ir","Iridium"],[78,"Pt","Platinum"],[79,"Au","Gold"],[80,"Hg","Mercury"],[81,"Tl","Thallium"],[82,"Pb","Lead"],[83,"Bi","Bismuth"],[84,"Po","Polonium"],[85,"At","Astatine"],[86,"Rn","Radon"],
-  [87,"Fr","Francium"],[88,"Ra","Radium"],[89,"Ac","Actinium"],[90,"Th","Thorium"],[91,"Pa","Protactinium"],[92,"U","Uranium"],[93,"Np","Neptunium"],[94,"Pu","Plutonium"],[95,"Am","Americium"],[96,"Cm","Curium"],[97,"Bk","Berkelium"],[98,"Cf","Californium"],[99,"Es","Einsteinium"],[100,"Fm","Fermium"],[101,"Md","Mendelevium"],[102,"No","Nobelium"],[103,"Lr","Lawrencium"],[104,"Rf","Rutherfordium"],[105,"Db","Dubnium"],[106,"Sg","Seaborgium"],[107,"Bh","Bohrium"],[108,"Hs","Hassium"],[109,"Mt","Meitnerium"],[110,"Ds","Darmstadtium"],[111,"Rg","Roentgenium"],[112,"Cn","Copernicium"],[113,"Nh","Nihonium"],[114,"Fl","Flerovium"],[115,"Mc","Moscovium"],[116,"Lv","Livermorium"],[117,"Ts","Tennessine"],[118,"Og","Oganesson"]
+const KNOWN_SYMBOLS = [
+  "", "H","He","Li","Be","B","C","N","O","F","Ne",
+  "Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca",
+  "Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn",
+  "Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr",
+  "Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn",
+  "Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd",
+  "Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb",
+  "Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+  "Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th",
+  "Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm",
+  "Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds",
+  "Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"
 ];
 
-const ROOTS = ["nil","un","bi","tri","quad","pent","hex","sept","oct","enn"];
-function iupacSystematic(z) {
+const KNOWN_NAMES = [
+  "", "Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon",
+  "Sodium","Magnesium","Aluminium","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium",
+  "Scandium","Titanium","Vanadium","Chromium","Manganese","Iron","Cobalt","Nickel","Copper","Zinc",
+  "Gallium","Germanium","Arsenic","Selenium","Bromine","Krypton","Rubidium","Strontium","Yttrium","Zirconium",
+  "Niobium","Molybdenum","Technetium","Ruthenium","Rhodium","Palladium","Silver","Cadmium","Indium","Tin",
+  "Antimony","Tellurium","Iodine","Xenon","Caesium","Barium","Lanthanum","Cerium","Praseodymium","Neodymium",
+  "Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium",
+  "Lutetium","Hafnium","Tantalum","Tungsten","Rhenium","Osmium","Iridium","Platinum","Gold","Mercury",
+  "Thallium","Lead","Bismuth","Polonium","Astatine","Radon","Francium","Radium","Actinium","Thorium",
+  "Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium",
+  "Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium",
+  "Roentgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"
+];
+
+const IUPAC_ROOTS = ["nil","un","bi","tri","quad","pent","hex","sept","oct","enn"];
+const IUPAC_SYMS  = ["n","u","b","t","q","p","h","s","o","e"];
+
+function systematicElement(z) {
   const digits = String(z).split("").map(Number);
-  let sym = "";
-  let name = "";
-  digits.forEach((d, idx) => {
-    let r = ROOTS[d];
-    sym += idx === 0 ? r[0].toUpperCase() : r[0];
-    if (idx === digits.length - 1) {
-      if (r.endsWith("i")) r = r.slice(0, -1);
-      name += r + "ium";
-    } else {
-      if (d === 9 && digits[idx + 1] === 0) r = "en";
-      name += r;
-    }
-  });
-  return [sym, name[0].toUpperCase() + name.slice(1)];
+  const sym = digits.map((d, i) => i === 0 ? IUPAC_SYMS[d].toUpperCase() : IUPAC_SYMS[d]).join("");
+  let name = digits.map(d => IUPAC_ROOTS[d]).join("");
+  name = name.charAt(0).toUpperCase() + name.slice(1) + "ium";
+  name = name.replace(/iiium$/, "ium").replace(/nnn/, "nn");
+  return { sym, name };
 }
 
 function isPrime(n) {
   if (n < 2) return false;
-  for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+  for (let i = 2; i * i <= n; i++) {
+    if (n % i === 0) return false;
+  }
   return true;
 }
 
-function factorize(n) {
-  if (n === 1) return "Empty product (0 primes)";
-  if (isPrime(n)) return "Prime";
-  const parts = [];
-  let x = n;
-  for (let d = 2; d * d <= x; d++) {
-    while (x % d === 0) { parts.push(d); x /= d; }
-  }
-  if (x > 1) parts.push(x);
-  return "No (" + parts.join(" × ") + ")";
-}
-
-function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-
+// Build complete element dataset (Z = 1..172)
 const ELEMENTS = [];
-const knownMap = new Map(KNOWN_ELEMENTS.map(e => [e[0], e]));
+const PERIOD_LENGTHS = [0, 2, 8, 8, 18, 18, 32, 32, 50];
+const CUM_PERIODS = [0, 2, 10, 18, 36, 54, 86, 118, 168];
 
-function madelungInfo(z) {
-  const periods = [
-    { r: 1, start: 1, len: 2 },
-    { r: 2, start: 3, len: 8 },
-    { r: 3, start: 11, len: 8 },
-    { r: 4, start: 19, len: 18 },
-    { r: 5, start: 37, len: 18 },
-    { r: 6, start: 55, len: 32 },
-    { r: 7, start: 87, len: 32 },
-    { r: 8, start: 119, len: 50 }
-  ];
-  const p = periods.find(x => z >= x.start && z < x.start + x.len);
-  if (!p) return null;
-  const k = z - p.start + 1;
-  let block = "s", sub = `${p.r}s`, row = p.r, col = k, extracted = false;
+function getMadelungInfo(z) {
+  if (z > 168) return null;
+  let period = 1;
+  while (z > CUM_PERIODS[period]) period++;
+  const k = z - CUM_PERIODS[period - 1];
+  const L = PERIOD_LENGTHS[period];
 
-  if (p.r === 1) {
-    block = "s"; sub = "1s"; col = k === 1 ? 1 : 32;
-  } else if (p.r === 2 || p.r === 3) {
-    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
-    else { block = "p"; sub = `${p.r}p`; col = k + 24; }
-  } else if (p.r === 4 || p.r === 5) {
-    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
-    else if (k <= 12) { block = "d"; sub = `${p.r - 1}d`; col = k + 14; }
-    else { block = "p"; sub = `${p.r}p`; col = k + 14; }
-  } else if (p.r === 6 || p.r === 7) {
-    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
-    else if (k <= 16) { block = "f"; sub = `${p.r - 2}f`; col = k; }
-    else if (k <= 26) { block = "d"; sub = `${p.r - 1}d`; col = k; }
-    else { block = "p"; sub = `${p.r}p`; col = k; }
-  } else if (p.r === 8) {
-    if (k <= 2) { block = "s"; sub = "8s"; col = k; }
-    else if (k <= 20) { block = "g"; sub = "5g"; col = k - 2; extracted = true; }
-    else if (k <= 34) { block = "f"; sub = "6f"; col = k - 17; }
-    else if (k <= 44) { block = "d"; sub = "7d"; col = k - 17; }
-    else { block = "p"; sub = "8p"; col = k - 17; }
+  let block = "s", subshell = period + "s", col = k, is5g = false;
+  if (period === 1) {
+    block = "s"; subshell = "1s"; col = (k === 1) ? 1 : 32;
+  } else if (period === 2 || period === 3) {
+    if (k <= 2) { block = "s"; subshell = period + "s"; col = k; }
+    else { block = "p"; subshell = period + "p"; col = k + 24; }
+  } else if (period === 4 || period === 5) {
+    if (k <= 2) { block = "s"; subshell = period + "s"; col = k; }
+    else if (k <= 12) { block = "d"; subshell = (period - 1) + "d"; col = k + 14; }
+    else { block = "p"; subshell = period + "p"; col = k + 14; }
+  } else if (period === 6 || period === 7) {
+    if (k <= 2) { block = "s"; subshell = period + "s"; col = k; }
+    else if (k <= 16) { block = "f"; subshell = (period - 2) + "f"; col = k; }
+    else if (k <= 26) { block = "d"; subshell = (period - 1) + "d"; col = k; }
+    else { block = "p"; subshell = period + "p"; col = k; }
+  } else if (period === 8) {
+    if (k <= 2) { block = "s"; subshell = "8s"; col = k; }
+    else if (k <= 20) { block = "g"; subshell = "5g"; col = k - 2; is5g = true; }
+    else if (k <= 34) { block = "f"; subshell = "6f"; col = k - 18; }
+    else if (k <= 44) { block = "d"; subshell = "7d"; col = k - 18; }
+    else { block = "p"; subshell = "8p"; col = k - 18; }
   }
-  return { r: p.r, len: p.len, k, block, sub, row, col, extracted };
+  return { period, k, L, block, subshell, col, is5g };
 }
 
-function pyykkoInfo(z) {
-  if (z <= 118) return madelungInfo(z);
-  let block = "s", sub = "8s", r = 8, col = 1, extracted = false;
-  if (z === 119 || z === 120) {
-    block = "s"; sub = "8s"; r = 8; col = z - 118;
-  } else if (z === 121 || z === 122) {
-    block = "p"; sub = "8p₁/₂"; r = 8; col = z - 94;
-  } else if (z === 123 || z === 124) {
-    block = "d"; sub = "7d₃/₂"; r = 8; col = z - 106;
-  } else if (z >= 125 && z <= 142) {
-    block = "g"; sub = "5g"; r = 8; col = z - 124; extracted = true;
-  } else if (z >= 143 && z <= 156) {
-    block = "f"; sub = "6f"; r = 8; col = z - 139;
-  } else if (z >= 157 && z <= 164) {
-    block = "d"; sub = "7d"; r = 8; col = z - 138;
-  } else if (z === 165 || z === 166) {
-    block = "s"; sub = "9s"; r = 9; col = z - 164;
-  } else if (z >= 167 && z <= 168) {
-    block = "p"; sub = "9p₁/₂"; r = 9; col = z - 140;
-  } else if (z >= 169 && z <= 172) {
-    block = "p"; sub = "8p₃/₂"; r = 8; col = z - 140;
-  }
-  const len = r === 8 ? 54 : 6;
-  const k = z <= 164 ? z - 118 : (z <= 168 ? z - 164 : z - 118);
-  return { r, len, k, block, sub, row: r, col, extracted };
+function getPyykkoInfo(z) {
+  if (z <= 118) return getMadelungInfo(z);
+  // Pyykko relativistic Period 8 & 9 ordering (Z = 119..172)
+  if (z <= 120) return { period: 8, k: z - 118, L: 54, block: "s", subshell: "8s", col: z - 118, is5g: false };
+  if (z <= 122) return { period: 8, k: z - 118, L: 54, block: "p", subshell: "8p1/2", col: z - 94, is5g: false };
+  if (z <= 124) return { period: 8, k: z - 118, L: 54, block: "f", subshell: "6f", col: z - 120, is5g: false };
+  if (z <= 142) return { period: 8, k: z - 118, L: 54, block: "g", subshell: "5g", col: z - 124, is5g: true };
+  if (z <= 156) return { period: 8, k: z - 118, L: 54, block: "f", subshell: "6f", col: z - 140, is5g: false };
+  if (z <= 166) return { period: 8, k: z - 118, L: 54, block: "d", subshell: "7d", col: z - 140, is5g: false };
+  if (z <= 168) return { period: 9, k: z - 166, L: 6,  block: "s", subshell: "9s", col: z - 166, is5g: false };
+  return { period: 9, k: z - 166, L: 6, block: "p", subshell: "8p3/2", col: z - 140, is5g: false };
 }
 
 for (let z = 1; z <= 172; z++) {
-  const known = knownMap.get(z);
-  const [sym, name] = known ? [known[1], known[2]] : iupacSystematic(z);
+  const known = z <= 118;
+  const sys = known ? { sym: KNOWN_SYMBOLS[z], name: KNOWN_NAMES[z] } : systematicElement(z);
   ELEMENTS.push({
     z,
-    sym,
-    name,
-    known: Boolean(known),
+    sym: sys.sym,
+    name: sys.name,
+    known,
     prime: isPrime(z),
-    factors: factorize(z),
-    madelung: madelungInfo(z),
-    pyykko: pyykkoInfo(z)
+    madelung: getMadelungInfo(z),
+    pyykko: getPyykkoInfo(z)
   });
 }
 
-let currentView = "grid";
-let currentModel = "madelung";
-let blockFilter = "all";
-let selectedZ = 121;
+// Application State
+let state = {
+  view: "grid",       // "grid" | "polar"
+  model: "madelung",  // "madelung" | "pyykko"
+  blockFilter: "all",
+  showUnknown: true,
+  highlightPrimes: false,
+  selectedZ: 1,
+  scale: 1,
+  tx: 0,
+  ty: 0
+};
 
-/* Pan & Zoom Engine */
 const viewport = document.getElementById("viewport");
-const stage = document.getElementById("stage");
-const zoomPct = document.getElementById("zoom-pct");
-
-let scale = 1;
-let panX = 0;
-let panY = 0;
-let isDragging = false;
-let dragMoved = false;
-let startX = 0;
-let startY = 0;
+const transformLayer = document.getElementById("transformLayer");
+const zoomReadout = document.getElementById("zoomReadout");
 
 function applyTransform() {
-  stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-  zoomPct.textContent = `${Math.round(scale * 100)}%`;
+  transformLayer.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+  zoomReadout.textContent = Math.round(state.scale * 100) + "%";
 }
 
-function clampScale(s) {
-  return Math.min(3.2, Math.max(0.28, s));
+function fitToViewport() {
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const cw = transformLayer.offsetWidth || 1620;
+  const ch = transformLayer.offsetHeight || 580;
+  const sx = (vw - 20) / cw;
+  const sy = (vh - 20) / ch;
+  const newScale = Math.max(0.22, Math.min(1.15, Math.min(sx, sy)));
+  state.scale = newScale;
+  state.tx = Math.max(10, (vw - cw * newScale) / 2);
+  state.ty = Math.max(10, (vh - ch * newScale) / 2);
+  applyTransform();
 }
 
 function zoomAt(factor, clientX, clientY) {
   const rect = viewport.getBoundingClientRect();
-  const cx = clientX - rect.left;
-  const cy = clientY - rect.top;
-  const newScale = clampScale(scale * factor);
-  const ratio = newScale / scale;
-  panX = cx - (cx - panX) * ratio;
-  panY = cy - (cy - panY) * ratio;
-  scale = newScale;
+  const px = (clientX !== undefined ? clientX - rect.left : rect.width / 2);
+  const py = (clientY !== undefined ? clientY - rect.top : rect.height / 2);
+  const prevScale = state.scale;
+  const nextScale = Math.max(0.2, Math.min(3.5, prevScale * factor));
+  const ratio = nextScale / prevScale;
+  state.tx = px - (px - state.tx) * ratio;
+  state.ty = py - (py - state.ty) * ratio;
+  state.scale = nextScale;
   applyTransform();
 }
 
-function zoomBy(factor) {
-  const rect = viewport.getBoundingClientRect();
-  zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
-}
+// Unified Mouse + Touch Pan & Pinch-to-Zoom
+let isDragging = false;
+let dragMoved = false;
+let lastX = 0, lastY = 0;
+let initialPinchDist = 0;
+let initialPinchScale = 1;
+let pinchMidX = 0, pinchMidY = 0;
 
-function fitViewport() {
-  const rect = viewport.getBoundingClientRect();
-  const contentW = currentView === "grid" ? 1560 : 960;
-  const contentH = currentView === "grid" ? 560 : 960;
-  const fitScale = clampScale(Math.min((rect.width - 24) / contentW, (rect.height - 24) / contentH));
-  scale = fitScale;
-  panX = Math.max(12, (rect.width - contentW * scale) / 2);
-  panY = Math.max(12, (rect.height - contentH * scale) / 2);
-  applyTransform();
-}
-
-function resetViewport() {
-  scale = 1;
-  panX = 12;
-  panY = 12;
-  applyTransform();
-}
-
-viewport.addEventListener("pointerdown", (e) => {
+viewport.addEventListener("mousedown", (e) => {
   if (e.button !== 0) return;
   isDragging = true;
   dragMoved = false;
-  startX = e.clientX - panX;
-  startY = e.clientY - panY;
-  viewport.classList.add("dragging");
+  lastX = e.clientX;
+  lastY = e.clientY;
 });
 
-window.addEventListener("pointermove", (e) => {
+window.addEventListener("mousemove", (e) => {
   if (!isDragging) return;
-  const dx = e.clientX - startX;
-  const dy = e.clientY - startY;
-  if (Math.abs(dx - panX) > 4 || Math.abs(dy - panY) > 4) {
-    dragMoved = true;
-  }
-  panX = dx;
-  panY = dy;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+  state.tx += dx;
+  state.ty += dy;
+  lastX = e.clientX;
+  lastY = e.clientY;
   applyTransform();
 });
 
-window.addEventListener("pointerup", () => {
-  if (!isDragging) return;
+window.addEventListener("mouseup", () => {
   isDragging = false;
-  viewport.classList.remove("dragging");
-  setTimeout(() => { dragMoved = false; }, 30);
 });
 
 viewport.addEventListener("wheel", (e) => {
@@ -701,129 +832,224 @@ viewport.addEventListener("wheel", (e) => {
   zoomAt(factor, e.clientX, e.clientY);
 }, { passive: false });
 
-function handleElementSelect(z) {
-  if (dragMoved) return;
-  selectedZ = z;
-  renderAll();
-}
-
-function handle5gAnchorClick() {
-  if (dragMoved) return;
-  selectedZ = currentModel === "madelung" ? 121 : 125;
-  renderAll();
-  const box = document.getElementById("extracted-5g-box");
-  if (box && currentView === "grid") {
+// Touch Events (1-finger pan + 2-finger pinch zoom)
+viewport.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    dragMoved = false;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    const t1 = e.touches[0];
+    const t2 = e.touches[1];
+    initialPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    initialPinchScale = state.scale;
     const rect = viewport.getBoundingClientRect();
-    panY = Math.min(0, rect.height - 540 * scale);
+    pinchMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
+    pinchMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
+  }
+}, { passive: false });
+
+viewport.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    const dx = e.touches[0].clientX - lastX;
+    const dy = e.touches[0].clientY - lastY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+    state.tx += dx;
+    state.ty += dy;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    applyTransform();
+  } else if (e.touches.length === 2 && initialPinchDist > 0) {
+    const t1 = e.touches[0];
+    const t2 = e.touches[1];
+    const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const nextScale = Math.max(0.2, Math.min(3.5, initialPinchScale * (dist / initialPinchDist)));
+    const ratio = nextScale / state.scale;
+    state.tx = pinchMidX - (pinchMidX - state.tx) * ratio;
+    state.ty = pinchMidY - (pinchMidY - state.ty) * ratio;
+    state.scale = nextScale;
     applyTransform();
   }
-}
+}, { passive: false });
 
-function setView(v) {
-  currentView = v;
-  document.getElementById("view-grid-btn").classList.toggle("active", v === "grid");
-  document.getElementById("view-polar-btn").classList.toggle("active", v === "polar");
-  document.getElementById("grid-container").style.display = v === "grid" ? "inline-flex" : "none";
-  document.getElementById("polar-svg").style.display = v === "polar" ? "block" : "none";
-  renderAll();
-  fitViewport();
-}
+viewport.addEventListener("touchend", () => {
+  isDragging = false;
+  initialPinchDist = 0;
+});
 
-function setModel(m) {
-  currentModel = m;
-  document.getElementById("model-madelung-btn").classList.toggle("active", m === "madelung");
-  document.getElementById("model-pyykko-btn").classList.toggle("active", m === "pyykko");
-  if (m === "madelung" && selectedZ > 168) selectedZ = 168;
-  renderAll();
-}
-
-function setBlockFilter(b) {
-  blockFilter = b;
-  document.querySelectorAll(".block-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.block === b);
-  });
-  renderAll();
-}
-
-function getActiveElements() {
-  return ELEMENTS.filter(e => currentModel === "madelung" ? e.z <= 168 : e.z <= 172);
+function getActiveInfo(el) {
+  return state.model === "madelung" ? el.madelung : el.pyykko;
 }
 
 function renderGrid() {
-  const container = document.getElementById("grid-container");
-  const showUnknown = document.getElementById("toggle-unknown").checked;
-  const highlightPrimes = document.getElementById("toggle-primes").checked;
-  const active = getActiveElements();
-  const maxRow = currentModel === "madelung" ? 8 : 9;
+  const maxZ = state.model === "madelung" ? 168 : 172;
+  const maxRow = state.model === "madelung" ? 8 : 9;
 
-  let html = `<div class="pt-grid">`;
-  html += `<div class="col-hdr">P\\G</div>`;
-  for (let c = 1; c <= 32; c++) html += `<div class="col-hdr">${c}</div>`;
+  const wrap = document.createElement("div");
+  wrap.className = "ptable-container";
 
-  for (let r = 1; r <= maxRow; r++) {
-    html += `<div class="row-hdr">P${r}</div>`;
-    for (let c = 1; c <= 32; c++) {
-      if (r === 8 && c === 3) {
-        const gDim = blockFilter !== "all" && blockFilter !== "g" ? "dimmed" : "";
-        html += `<div class="el-cell g-anchor ${gDim}" onclick="handle5gAnchorClick()" title="Jump to 5g-block">
-          <span class="el-z">${currentModel === "madelung" ? "121–138" : "125–142"}</span>
-          <span class="el-sym">5g *</span>
-          <span class="el-sub">18 el.</span>
-        </div>`;
-        continue;
-      }
-      const el = active.find(e => {
-        const info = e[currentModel];
-        return info && !info.extracted && info.row === r && info.col === c;
-      });
-      if (!el) {
-        html += `<div></div>`;
-      } else {
-        const info = el[currentModel];
-        const dim = blockFilter !== "all" && blockFilter !== info.block ? "dimmed" : "";
-        const sel = el.z === selectedZ ? "selected" : "";
-        const unk = !el.known ? "unknown" : "";
-        const prm = highlightPrimes && el.prime ? "prime-hl" : "";
-        const symText = el.known || showUnknown ? el.sym : "?";
-        html += `<div class="el-cell blk-${info.block} ${dim} ${sel} ${unk} ${prm}" onclick="handleElementSelect(${el.z})" title="Z=${el.z} ${el.name} (${info.sub})">
-          <span class="el-z">${el.z}</span>
-          <span class="el-sym">${symText}</span>
-          <span class="el-sub">${info.sub}</span>
-        </div>`;
-      }
+  const grid = document.createElement("div");
+  grid.className = "ptable-grid";
+
+  // Top column headers
+  const corner = document.createElement("div");
+  corner.className = "col-header";
+  corner.textContent = "P \ G";
+  grid.appendChild(corner);
+
+  for (let c = 1; c <= 32; c++) {
+    const ch = document.createElement("div");
+    ch.className = "col-header";
+    ch.textContent = c;
+    grid.appendChild(ch);
+  }
+
+  // Build matrix [row][col]
+  const matrix = Array.from({ length: maxRow + 1 }, () => Array(33).fill(null));
+  const gElements = [];
+
+  for (let z = 1; z <= maxZ; z++) {
+    const el = ELEMENTS[z - 1];
+    const info = getActiveInfo(el);
+    if (!info) continue;
+    if (info.is5g) {
+      gElements.push(el);
+    } else {
+      matrix[info.period][info.col] = el;
     }
   }
-  html += `</div>`;
 
-  const gElements = active.filter(e => e[currentModel] && e[currentModel].extracted);
-  html += `<div class="extracted-box" id="extracted-5g-box">
-    <div class="extracted-title">* Extracted 5g-Block (18 Elements, ℓ = 4 — Z = ${gElements[0].z}–${gElements[gElements.length - 1].z})</div>
-    <div class="extracted-row">`;
-  gElements.forEach(el => {
-    const info = el[currentModel];
-    const dim = blockFilter !== "all" && blockFilter !== "g" ? "dimmed" : "";
-    const sel = el.z === selectedZ ? "selected" : "";
-    const prm = highlightPrimes && el.prime ? "prime-hl" : "";
-    const symText = showUnknown ? el.sym : "?";
-    html += `<div class="el-cell blk-g unknown ${dim} ${sel} ${prm}" onclick="handleElementSelect(${el.z})" title="Z=${el.z} ${el.name} (5g)">
-      <span class="el-z">${el.z}</span>
-      <span class="el-sym">${symText}</span>
-      <span class="el-sub">5g</span>
-    </div>`;
+  for (let r = 1; r <= maxRow; r++) {
+    const rh = document.createElement("div");
+    rh.className = "row-header";
+    rh.textContent = "P" + r;
+    grid.appendChild(rh);
+
+    for (let c = 1; c <= 32; c++) {
+      if (r === 8 && c === 3) {
+        const anchor = document.createElement("div");
+        anchor.className = "g-anchor-cell";
+        anchor.innerHTML = "<span>5g *</span><span>18 el</span>";
+        anchor.title = "Click to jump to extracted 5g-block";
+        anchor.addEventListener("click", () => {
+          if (dragMoved) return;
+          const first5g = gElements[0];
+          if (first5g) selectElement(first5g.z);
+          jumpToSection("5g-row");
+        });
+        grid.appendChild(anchor);
+        continue;
+      }
+
+      const el = matrix[r][c];
+      if (!el) {
+        const empty = document.createElement("div");
+        grid.appendChild(empty);
+        continue;
+      }
+      grid.appendChild(createCell(el));
+    }
+  }
+
+  wrap.appendChild(grid);
+
+  // Extracted 5g-block row
+  const gWrap = document.createElement("div");
+  gWrap.className = "g-section-wrap";
+  gWrap.id = "gBlockRow";
+
+  const gLabel = document.createElement("div");
+  gLabel.className = "g-section-label";
+  gLabel.textContent = state.model === "madelung"
+    ? "* 5g-block (Z = 121–138)"
+    : "* 5g-block (Z = 125–142)";
+  gWrap.appendChild(gLabel);
+
+  const gGrid = document.createElement("div");
+  gGrid.className = "g-row-grid";
+  gElements.forEach(el => gGrid.appendChild(createCell(el)));
+  gWrap.appendChild(gGrid);
+
+  wrap.appendChild(gWrap);
+  transformLayer.innerHTML = "";
+  transformLayer.appendChild(wrap);
+}
+
+function createCell(el) {
+  const info = getActiveInfo(el);
+  const cell = document.createElement("div");
+  cell.className = `el-cell block-${info.block}`;
+  if (!el.known) cell.classList.add("unknown");
+  if (el.z === state.selectedZ) cell.classList.add("selected");
+  if (state.highlightPrimes && el.prime) cell.classList.add("prime-highlight");
+  if (state.blockFilter !== "all" && info.block !== state.blockFilter) {
+    cell.classList.add("dimmed");
+  }
+
+  const showLabel = el.known || state.showUnknown;
+  cell.innerHTML = `
+    <span class="el-z">${el.z}</span>
+    <span class="el-sym">${showLabel ? el.sym : "?"}</span>
+    <span class="el-sub">${info.subshell}</span>
+  `;
+
+  cell.addEventListener("click", () => {
+    if (dragMoved) return;
+    selectElement(el.z);
   });
-  html += `</div></div>`;
-  container.innerHTML = html;
+
+  return cell;
 }
 
 function renderPolar() {
-  const svg = document.getElementById("polar-svg");
-  const showUnknown = document.getElementById("toggle-unknown").checked;
-  const highlightPrimes = document.getElementById("toggle-primes").checked;
-  const active = getActiveElements();
-  const maxR = currentModel === "madelung" ? 8 : 9;
-  const stepR = 46;
+  const maxZ = state.model === "madelung" ? 168 : 172;
+  const maxRing = state.model === "madelung" ? 8 : 9;
+  const size = 940;
+  const cx = size / 2;
+  const cy = size / 2;
+  const stepR = 48;
 
-  const colors = {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("width", size);
+  svg.setAttribute("height", size);
+  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  svg.style.display = "block";
+
+  // Concentric 2πR rings
+  for (let r = 1; r <= maxRing; r++) {
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r * stepR);
+    circle.setAttribute("fill", "none");
+    circle.setAttribute("stroke", "#26334d");
+    circle.setAttribute("stroke-dasharray", "4 4");
+    svg.appendChild(circle);
+
+    const lbl = document.createElementNS(svgNS, "text");
+    lbl.setAttribute("x", cx + 6);
+    lbl.setAttribute("y", cy - r * stepR + 12);
+    lbl.setAttribute("fill", "#64748b");
+    lbl.setAttribute("font-size", "10");
+    lbl.textContent = `2π(${r})`;
+    svg.appendChild(lbl);
+  }
+
+  // Noble gas closure axis (theta = 2π)
+  const axis = document.createElementNS(svgNS, "line");
+  axis.setAttribute("x1", cx);
+  axis.setAttribute("y1", cy);
+  axis.setAttribute("x2", cx + maxRing * stepR + 24);
+  axis.setAttribute("y2", cy);
+  axis.setAttribute("stroke", "#38bdf8");
+  axis.setAttribute("stroke-opacity", "0.45");
+  svg.appendChild(axis);
+
+  const blockColors = {
     s: "#ef4444",
     p: "#10b981",
     d: "#3b82f6",
@@ -831,99 +1057,208 @@ function renderPolar() {
     g: "#a855f7"
   };
 
-  let out = `<defs>
-    <radialGradient id="coreGlow"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
-  </defs>
-  <circle cx="0" cy="0" r="${maxR * stepR + 30}" fill="url(#coreGlow)"/>`;
+  for (let z = 1; z <= maxZ; z++) {
+    const el = ELEMENTS[z - 1];
+    const info = getActiveInfo(el);
+    if (!info) continue;
 
-  for (let r = 1; r <= maxR; r++) {
-    const rad = r * stepR;
-    out += `<circle cx="0" cy="0" r="${rad}" fill="none" stroke="#263147" stroke-dasharray="4 4" stroke-width="1"/>`;
-    out += `<text x="6" y="${-rad + 12}" fill="#64748b" font-size="10" font-weight="700">2π(${r})</text>`;
+    const theta = (2 * Math.PI * info.k) / info.L;
+    const rad = info.period * stepR;
+    const x = cx + rad * Math.cos(theta);
+    const y = cy - rad * Math.sin(theta);
+
+    const dimmed = state.blockFilter !== "all" && info.block !== state.blockFilter;
+    const g = document.createElementNS(svgNS, "g");
+    g.style.cursor = "pointer";
+    g.style.opacity = dimmed ? "0.18" : "1";
+
+    const node = document.createElementNS(svgNS, "circle");
+    node.setAttribute("cx", x);
+    node.setAttribute("cy", y);
+    node.setAttribute("r", el.z === state.selectedZ ? 12 : 9.5);
+    node.setAttribute("fill", blockColors[info.block]);
+    node.setAttribute("stroke", el.z === state.selectedZ ? "#ffffff" : (state.highlightPrimes && el.prime ? "#facc15" : "#0b0f19"));
+    node.setAttribute("stroke-width", el.z === state.selectedZ || (state.highlightPrimes && el.prime) ? "2.2" : "1.2");
+    g.appendChild(node);
+
+    const txt = document.createElementNS(svgNS, "text");
+    txt.setAttribute("x", x);
+    txt.setAttribute("y", y + 3);
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("fill", "#ffffff");
+    txt.setAttribute("font-size", "7.5");
+    txt.setAttribute("font-weight", "700");
+    const showLabel = el.known || state.showUnknown;
+    txt.textContent = showLabel ? el.sym : el.z;
+    g.appendChild(txt);
+
+    g.addEventListener("click", () => {
+      if (dragMoved) return;
+      selectElement(el.z);
+    });
+
+    svg.appendChild(g);
   }
 
-  out += `<line x1="0" y1="0" x2="${maxR * stepR + 28}" y2="0" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>`;
-  out += `<text x="${maxR * stepR + 32}" y="4" fill="#7dd3fc" font-size="10" font-weight="700">θ = 2π (Closure)</text>`;
+  transformLayer.innerHTML = "";
+  transformLayer.appendChild(svg);
+}
 
-  active.forEach(el => {
-    const info = el[currentModel];
-    const theta = (2 * Math.PI * info.k) / info.len;
-    const rad = info.r * stepR;
-    const x = rad * Math.cos(theta);
-    const y = -rad * Math.sin(theta);
-    const dim = blockFilter !== "all" && blockFilter !== info.block ? "dimmed" : "";
-    const isSel = el.z === selectedZ;
-    const symText = el.known || showUnknown ? el.sym : el.z;
-    const rDot = isSel ? 13 : (info.r >= 6 ? 9.5 : 11);
+function render() {
+  if (state.view === "grid") {
+    renderGrid();
+  } else {
+    renderPolar();
+  }
+  updateInspector();
+}
 
-    out += `<g class="polar-node ${dim}" onclick="handleElementSelect(${el.z})">`;
-    if (highlightPrimes && el.prime) {
-      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rDot + 3.5}" fill="none" stroke="#facc15" stroke-width="2"/>`;
-    }
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rDot}" fill="${colors[info.block]}" stroke="${isSel ? '#ffffff' : '#0b0f19'}" stroke-width="${isSel ? 2.5 : 1.2}"/>`;
-    out += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${info.r >= 6 ? 7.5 : 8.5}" font-weight="700">${symText}</text>`;
-    out += `</g>`;
+function selectElement(z) {
+  const maxZ = state.model === "madelung" ? 168 : 172;
+  state.selectedZ = Math.max(1, Math.min(maxZ, z));
+  render();
+}
+
+function updateInspector() {
+  const el = ELEMENTS[state.selectedZ - 1];
+  const info = getActiveInfo(el);
+  if (!el || !info) return;
+
+  const showLabel = el.known || state.showUnknown;
+  const tile = document.getElementById("inspTile");
+  tile.className = `inspector-tile block-${info.block}`;
+  document.getElementById("inspZ").textContent = el.z;
+  document.getElementById("inspSym").textContent = showLabel ? el.sym : "?";
+  document.getElementById("inspName").textContent = showLabel ? el.name : `Element ${el.z} (Unknown)`;
+  document.getElementById("inspStatus").textContent = el.known
+    ? "Confirmed IUPAC Element"
+    : "Theoretical Superheavy Element";
+
+  document.getElementById("inspPeriod").textContent = `Period ${info.period} (Ring ${info.period})`;
+  document.getElementById("inspSubshell").textContent = `${info.subshell} (${info.block}-block)`;
+  document.getElementById("inspCirc").textContent = `${2 * info.period}π`;
+
+  const deg = ((360 * info.k) / info.L).toFixed(2);
+  document.getElementById("inspTheta").textContent = `2π·${info.k}/${info.L} (${deg}°)`;
+  document.getElementById("inspCoord").textContent = info.is5g
+    ? `5g Row, Slot ${info.col}`
+    : `Row ${info.period}, Col ${info.col}`;
+
+  document.getElementById("inspPrime").textContent = el.z === 1
+    ? "Unit (Empty Product)"
+    : (el.prime ? "Prime Atomic Number" : "Composite Integer");
+}
+
+function jumpToSection(target) {
+  if (state.view !== "grid") {
+    state.view = "grid";
+    document.getElementById("btnViewGrid").classList.add("active");
+    document.getElementById("btnViewPolar").classList.remove("active");
+    render();
+  }
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const s = Math.max(0.75, Math.min(1.15, vw / 680));
+  state.scale = s;
+
+  if (target === "s-left") {
+    state.tx = 12;
+    state.ty = 12;
+  } else if (target === "f-center") {
+    state.tx = -340 * s + vw * 0.15;
+    state.ty = -210 * s + vh * 0.25;
+  } else if (target === "d-block") {
+    state.tx = -820 * s + vw * 0.15;
+    state.ty = -140 * s + vh * 0.2;
+  } else if (target === "p-right") {
+    state.tx = -1280 * s + vw * 0.25;
+    state.ty = 12;
+  } else if (target === "5g-row") {
+    state.tx = 12;
+    state.ty = -360 * s + vh * 0.25;
+  }
+  applyTransform();
+}
+
+// Button Bindings
+document.getElementById("btnViewGrid").addEventListener("click", (e) => {
+  state.view = "grid";
+  e.target.classList.add("active");
+  document.getElementById("btnViewPolar").classList.remove("active");
+  render();
+  fitToViewport();
+});
+
+document.getElementById("btnViewPolar").addEventListener("click", (e) => {
+  state.view = "polar";
+  e.target.classList.add("active");
+  document.getElementById("btnViewGrid").classList.remove("active");
+  render();
+  fitToViewport();
+});
+
+document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
+  state.model = "madelung";
+  if (state.selectedZ > 168) state.selectedZ = 168;
+  e.target.classList.add("active");
+  document.getElementById("btnModelPyykko").classList.remove("active");
+  render();
+  fitToViewport();
+});
+
+document.getElementById("btnModelPyykko").addEventListener("click", (e) => {
+  state.model = "pyykko";
+  e.target.classList.add("active");
+  document.getElementById("btnModelMadelung").classList.remove("active");
+  render();
+  fitToViewport();
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.blockFilter = btn.dataset.block;
+    render();
   });
+});
 
-  svg.innerHTML = out;
-}
+document.getElementById("btnToggleUnknown").addEventListener("click", (e) => {
+  state.showUnknown = !state.showUnknown;
+  e.target.classList.toggle("active", state.showUnknown);
+  render();
+});
 
-function renderInspector() {
-  const el = ELEMENTS.find(e => e.z === selectedZ) || ELEMENTS[0];
-  const info = el[currentModel];
-  const showUnknown = document.getElementById("toggle-unknown").checked;
-  const g = gcd(2 * info.k, info.len);
-  const num = (2 * info.k) / g;
-  const den = info.len / g;
-  const thetaFrac = den === 1 ? `${num}π` : `${num === 1 ? "" : num}π / ${den}`;
+document.getElementById("btnTogglePrimes").addEventListener("click", (e) => {
+  state.highlightPrimes = !state.highlightPrimes;
+  e.target.classList.toggle("active", state.highlightPrimes);
+  render();
+});
 
-  const blockNames = {
-    s: "s-block (ℓ = 0)",
-    p: "p-block (ℓ = 1)",
-    d: "d-block (ℓ = 2)",
-    f: "f-block (ℓ = 3)",
-    g: "5g-block (ℓ = 4)"
-  };
+document.getElementById("btnZoomIn").addEventListener("click", () => zoomAt(1.22));
+document.getElementById("btnZoomOut").addEventListener("click", () => zoomAt(0.82));
+document.getElementById("btnZoomFit").addEventListener("click", fitToViewport);
+document.getElementById("btnZoomReset").addEventListener("click", () => {
+  state.scale = 1;
+  state.tx = 16;
+  state.ty = 16;
+  applyTransform();
+});
 
-  document.getElementById("inspector").innerHTML = `
-    <div class="hero-tile blk-${info.block}">
-      <div class="hero-badge">
-        <span class="hz">${el.z}</span>
-        <span class="hsym">${el.known || showUnknown ? el.sym : "?"}</span>
-      </div>
-      <div class="hero-meta">
-        <h2>${el.known || showUnknown ? el.name : "Unknown Element (Z = " + el.z + ")"}</h2>
-        <span>${el.known ? "Confirmed IUPAC Element" : "Theoretical Superheavy Element"}</span>
-      </div>
-    </div>
+document.querySelectorAll("#quickNav button").forEach(btn => {
+  btn.addEventListener("click", () => jumpToSection(btn.dataset.jump));
+});
 
-    <div class="spec-list">
-      <div class="spec-item"><label>Orbital Block</label><strong>${blockNames[info.block]}</strong></div>
-      <div class="spec-item"><label>Subshell</label><strong>${info.sub}</strong></div>
-      <div class="spec-item"><label>Period / Ring (R)</label><strong>Period ${info.r}</strong></div>
-      <div class="spec-item"><label>32-Col Group</label><strong>${info.extracted ? "Extracted 5g (#" + info.col + ")" : "Column " + info.col}</strong></div>
-      <div class="spec-item"><label>2πn Circumference</label><strong>${2 * info.r}π</strong></div>
-      <div class="spec-item"><label>Polar Angle (θ)</label><strong>${thetaFrac}</strong></div>
-      <div class="spec-item" style="grid-column: span 2;"><label>Prime Factorization</label><strong>${el.factors}</strong></div>
-    </div>
+document.getElementById("btnPrevZ").addEventListener("click", () => selectElement(state.selectedZ - 1));
+document.getElementById("btnNextZ").addEventListener("click", () => selectElement(state.selectedZ + 1));
 
-    <div class="note-box">
-      ${info.block === "g"
-        ? "The 5g subshell holds 2(2·4 + 1) = 18 electrons. In the 32-column layout, the 18-element 5g-block is extracted beneath Period 8; click the purple 5g anchor cell in Period 8 or any 5g element to inspect it."
-        : `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.len} in Period ${info.r}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.r}π.`}
-    </div>
-  `;
-}
+window.addEventListener("resize", () => {
+  fitToViewport();
+});
 
-function renderAll() {
-  renderGrid();
-  renderPolar();
-  renderInspector();
-}
-
-renderAll();
-window.addEventListener("load", fitViewport);
-window.addEventListener("resize", fitViewport);
+// Initial render
+render();
+requestAnimationFrame(fitToViewport);
 </script>
 </body>
 </html>
