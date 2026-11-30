@@ -3,602 +3,927 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Extended Periodic Table & 2πn Polar Lattice (Z = 1–172)</title>
+<title>Extended Periodic Table &amp; 2πn Polar Lattice (Z = 1–172)</title>
 <style>
+  *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --s-bg: #ef4444; --s-border: #fca5a5;
-    --p-bg: #10b981; --p-border: #6ee7b7;
-    --d-bg: #3b82f6; --d-border: #93c5fd;
-    --f-bg: #f59e0b; --f-border: #fcd34d;
-    --g-bg: #a855f7; --g-border: #d8b4fe;
+    --bg: #0b0f19;
+    --panel: #111827;
+    --panel-alt: #161f33;
+    --border: #263147;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #38bdf8;
+    --s-bg: #7f1d1d; --s-bd: #ef4444; --s-tx: #fecaca;
+    --p-bg: #064e3b; --p-bd: #10b981; --p-tx: #a7f3d0;
+    --d-bg: #1e3a8a; --d-bd: #3b82f6; --d-tx: #bfdbfe;
+    --f-bg: #78350f; --f-bd: #f59e0b; --f-tx: #fde68a;
+    --g-bg: #4c1d95; --g-bd: #a855f7; --g-tx: #e9d5ff;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
     background: var(--bg);
     color: var(--text);
-    padding: 20px;
-    line-height: 1.4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 1680px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
   header {
-    text-align: center;
-    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
   }
-  header h1 {
-    font-size: 1.6rem;
+  .title-wrap h1 {
+    margin: 0;
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
     font-weight: 700;
-    margin-bottom: 4px;
+    letter-spacing: -0.01em;
   }
-  header p {
+  .title-wrap p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
     color: var(--muted);
-    font-size: 0.9rem;
   }
-  .zenodo-link {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 4px 12px;
+  .zenodo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
     background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.4);
-    border-radius: 999px;
-    color: #38bdf8;
-    text-decoration: none;
-    font-size: 0.82rem;
-    font-weight: 500;
-    transition: all 0.15s ease;
-  }
-  .zenodo-link:hover {
-    background: rgba(56, 189, 248, 0.25);
     color: #7dd3fc;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s;
   }
-  .controls {
+  .zenodo-pill:hover { background: rgba(56, 189, 248, 0.22); }
+
+  .toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    justify-content: center;
-    background: var(--panel);
-    padding: 12px 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    margin-bottom: 18px;
-  }
-  .control-group {
-    display: flex;
-    gap: 6px;
     align-items: center;
-    padding-right: 10px;
-    border-right: 1px solid var(--border);
-  }
-  .control-group:last-child { border-right: none; padding-right: 0; }
-  button {
-    background: #0f172a;
-    color: var(--text);
+    background: var(--panel);
     border: 1px solid var(--border);
-    padding: 6px 12px;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .btn-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    padding: 6px 11px;
     border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
     cursor: pointer;
-    font-size: 0.82rem;
-    font-weight: 500;
     transition: all 0.15s;
+    white-space: nowrap;
   }
-  button:hover { border-color: #64748b; }
+  button:hover { color: var(--text); background: rgba(255,255,255,0.05); }
   button.active {
-    background: #2563eb;
-    border-color: #60a5fa;
+    background: #1e293b;
     color: #fff;
+    border-color: var(--accent);
   }
-  .main-layout {
+  .block-btn[data-block="s"].active { background: var(--s-bg); border-color: var(--s-bd); color: var(--s-tx); }
+  .block-btn[data-block="p"].active { background: var(--p-bg); border-color: var(--p-bd); color: var(--p-tx); }
+  .block-btn[data-block="d"].active { background: var(--d-bg); border-color: var(--d-bd); color: var(--d-tx); }
+  .block-btn[data-block="f"].active { background: var(--f-bg); border-color: var(--f-bd); color: var(--f-tx); }
+  .block-btn[data-block="g"].active { background: var(--g-bg); border-color: var(--g-bd); color: var(--g-tx); }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input { accent-color: var(--accent); cursor: pointer; }
+
+  .workspace {
     display: grid;
-    grid-template-columns: 1fr 310px;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1100px) {
-    .main-layout { grid-template-columns: 1fr; }
+  @media (max-width: 1120px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
-  .table-container {
+
+  .stage-card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    overflow-x: auto;
-  }
-  .grid-32 {
-    display: grid;
-    grid-template-columns: 34px repeat(32, minmax(34px, 1fr));
-    gap: 3px;
-    min-width: 1180px;
-  }
-  .col-header, .row-header {
-    font-size: 0.7rem;
-    color: var(--muted);
+    border-radius: 12px;
+    overflow: hidden;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
+    flex-direction: column;
+    min-width: 0;
   }
-  .cell {
-    aspect-ratio: 1 / 1.08;
-    border-radius: 4px;
-    padding: 2px;
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .zoom-controls button {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 9px;
+    font-size: 0.8rem;
+  }
+  .zoom-controls button:hover { border-color: var(--accent); }
+  .zoom-readout {
+    min-width: 48px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+
+  /* Interactive Pan + Zoom Viewport */
+  .pan-zoom-viewport {
+    position: relative;
+    width: 100%;
+    height: min(72vh, 720px);
+    min-height: 440px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+  .pan-zoom-viewport.dragging { cursor: grabbing; }
+  .pan-zoom-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* 32-Column Grid Layout */
+  .grid-canvas {
+    padding: 20px;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .pt-grid {
+    display: grid;
+    grid-template-columns: 34px repeat(32, 44px);
+    gap: 4px;
+    align-items: center;
+  }
+  .col-hdr, .row-hdr {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .el-cell {
+    width: 44px;
+    height: 48px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    padding: 3px 2px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: transform 0.1s, opacity 0.15s;
-    user-select: none;
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.15s;
     position: relative;
   }
-  .cell:hover {
-    transform: scale(1.18);
-    z-index: 20;
+  .el-cell:hover {
+    transform: translateY(-2px) scale(1.06);
+    z-index: 10;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
-  .cell.selected {
-    outline: 2px solid #fff;
-    z-index: 15;
+  .el-cell.selected {
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+    z-index: 12;
   }
-  .cell.dimmed { opacity: 0.18; }
-  .cell.unknown { border-style: dashed; }
-  .cell.prime-ring {
-    box-shadow: inset 0 0 0 2px #fde047;
+  .el-cell.dimmed { opacity: 0.2; }
+  .el-cell.unknown { border-style: dashed; }
+  .el-cell.prime-hl {
+    box-shadow: inset 0 0 0 1.5px #facc15, 0 0 8px rgba(250, 204, 21, 0.35);
   }
-  .cell .z-num {
-    font-size: 0.58rem;
+  .el-z {
+    font-size: 0.62rem;
+    line-height: 1;
     opacity: 0.9;
-    align-self: flex-start;
-    padding-left: 2px;
+    font-variant-numeric: tabular-nums;
   }
-  .cell .sym {
-    font-size: 0.78rem;
+  .el-sym {
+    font-size: 0.85rem;
     font-weight: 700;
-    margin-bottom: 2px;
+    line-height: 1.05;
   }
-  .blk-s { background: rgba(239, 68, 68, 0.25); border-color: var(--s-border); color: #fecaca; }
-  .blk-p { background: rgba(16, 185, 129, 0.25); border-color: var(--p-border); color: #a7f3d0; }
-  .blk-d { background: rgba(59, 130, 246, 0.25); border-color: var(--d-border); color: #bfdbfe; }
-  .blk-f { background: rgba(245, 158, 11, 0.25); border-color: var(--f-border); color: #fde68a; }
-  .blk-5g { background: rgba(168, 85, 247, 0.32); border-color: var(--g-border); color: #e9d5ff; }
+  .el-sub {
+    font-size: 0.54rem;
+    line-height: 1;
+    opacity: 0.8;
+  }
+
+  .blk-s { background: var(--s-bg); border-color: var(--s-bd); color: var(--s-tx); }
+  .blk-p { background: var(--p-bg); border-color: var(--p-bd); color: var(--p-tx); }
+  .blk-d { background: var(--d-bg); border-color: var(--d-bd); color: var(--d-tx); }
+  .blk-f { background: var(--f-bg); border-color: var(--f-bd); color: var(--f-tx); }
+  .blk-g { background: var(--g-bg); border-color: var(--g-bd); color: var(--g-tx); }
 
   .g-anchor {
-    background: rgba(168, 85, 247, 0.45);
-    border: 1px dashed #e9d5ff;
-    color: #fff;
+    background: linear-gradient(135deg, #4c1d95, #6d28d9);
+    border: 1.5px solid #c084fc;
+    color: #f3e8ff;
+  }
+
+  .extracted-box {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(76, 29, 149, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    margin-left: 38px;
+  }
+  .extracted-title {
+    font-size: 0.78rem;
     font-weight: 700;
-    font-size: 0.72rem;
-    justify-content: center;
-  }
-  .g-section {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--border);
-    min-width: 1180px;
-  }
-  .g-title {
-    font-size: 0.8rem;
     color: #d8b4fe;
-    margin-bottom: 8px;
-    font-weight: 600;
   }
-  .g-row {
-    display: grid;
-    grid-template-columns: 34px repeat(18, minmax(34px, 42px));
-    gap: 3px;
+  .extracted-row {
+    display: flex;
+    gap: 4px;
   }
+
+  /* Polar Spiral SVG */
+  #polar-svg {
+    display: block;
+    width: 960px;
+    height: 960px;
+  }
+  .polar-node {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .polar-node.dimmed { opacity: 0.16; }
+
+  /* Inspector Sidebar */
   .inspector {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 16px;
-    position: sticky;
-    top: 20px;
-  }
-  .insp-card {
-    padding: 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    margin-bottom: 14px;
-    text-align: center;
-  }
-  .insp-z { font-size: 0.9rem; opacity: 0.85; }
-  .insp-sym { font-size: 2.2rem; font-weight: 800; margin: 2px 0; }
-  .insp-name { font-size: 1.05rem; font-weight: 600; }
-  .insp-status { font-size: 0.78rem; opacity: 0.8; margin-top: 4px; }
-  .insp-row {
     display: flex;
-    justify-content: space-between;
-    padding: 7px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.85rem;
+    flex-direction: column;
+    gap: 12px;
   }
-  .insp-row span:first-child { color: var(--muted); }
-  .insp-row span:last-child { font-weight: 600; text-align: right; }
-  .insp-note {
-    margin-top: 12px;
-    font-size: 0.8rem;
-    color: var(--muted);
-    background: #0f172a;
-    padding: 10px;
-    border-radius: 6px;
+  .hero-tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
   }
-  #polarView {
-    display: none;
-    text-align: center;
+  .hero-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid currentColor;
+    flex-shrink: 0;
   }
-  svg {
-    max-width: 100%;
-    height: auto;
-    background: #0b1120;
+  .hero-badge .hz { font-size: 0.75rem; font-weight: 600; }
+  .hero-badge .hsym { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+  .hero-meta h2 { margin: 0; font-size: 1.1rem; }
+  .hero-meta span { font-size: 0.78rem; color: var(--muted); }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .spec-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .spec-item label {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .spec-item strong {
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  .note-box {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
   }
   footer {
-    margin-top: 20px;
     text-align: center;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     color: var(--muted);
+    padding-top: 4px;
   }
-  footer a {
-    color: #38bdf8;
-    text-decoration: none;
-  }
-  footer a:hover {
-    text-decoration: underline;
-  }
+  footer a { color: #7dd3fc; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
+<div class="app-shell">
+  <header>
+    <div class="title-wrap">
+      <h1>Extended Periodic Table &amp; 2πn Polar Lattice (Z = 1–172)</h1>
+      <p>Programmatic mapping of the Z integer lattice across orbital blocks (s, p, d, f, g) • Drag to pan, scroll wheel or buttons to zoom</p>
+    </div>
+    <a class="zenodo-pill" href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">
+      Resonant Mechanics — Zenodo Record 21976120 ↗
+    </a>
+  </header>
 
-<header>
-  <h1>Extended Periodic Table & 2πn Polar Lattice (Z = 1–172)</h1>
-  <p>Programmatic mapping of the Z integer lattice across orbital blocks (s, p, d, f, g)</p>
-  <a class="zenodo-link" href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">
-    Reference: Resonant Mechanics — The Symphony of Existence (zenodo.org/records/21976120) ↗
-  </a>
-</header>
+  <div class="toolbar">
+    <div class="btn-group" role="group" aria-label="View Mode">
+      <button id="view-grid-btn" class="active" onclick="setView('grid')">32-Column Grid</button>
+      <button id="view-polar-btn" onclick="setView('polar')">2πn Polar Spiral</button>
+    </div>
 
-<div class="controls">
-  <div class="control-group">
-    <button id="btnViewGrid" class="active" onclick="setView('grid')">32-Column Grid</button>
-    <button id="btnViewPolar" onclick="setView('polar')">2πn Polar Spiral</button>
-  </div>
-  <div class="control-group">
-    <button id="btnModelMadelung" class="active" onclick="setModel('madelung')">Madelung (Z = 1–168)</button>
-    <button id="btnModelPyykko" onclick="setModel('pyykko')">Pyykkö Relativistic (Z = 1–172)</button>
-  </div>
-  <div class="control-group">
-    <button class="active" onclick="setBlockFilter('all', this)">All Blocks</button>
-    <button onclick="setBlockFilter('s', this)">s-block</button>
-    <button onclick="setBlockFilter('p', this)">p-block</button>
-    <button onclick="setBlockFilter('d', this)">d-block</button>
-    <button onclick="setBlockFilter('f', this)">f-block</button>
-    <button onclick="setBlockFilter('5g', this)">5g-block</button>
-  </div>
-  <div class="control-group">
-    <button id="btnUnknown" class="active" onclick="toggleUnknown()">Show Unknown Names (Z ≥ 119)</button>
-    <button id="btnPrimes" onclick="togglePrimes()">Highlight Primes</button>
-  </div>
-</div>
+    <div class="btn-group" role="group" aria-label="Quantum Model">
+      <button id="model-madelung-btn" class="active" onclick="setModel('madelung')">Madelung (Z = 1–168)</button>
+      <button id="model-pyykko-btn" onclick="setModel('pyykko')">Pyykkö Relativistic (Z = 1–172)</button>
+    </div>
 
-<div class="main-layout">
-  <div class="table-container">
-    <div id="gridView">
-      <div id="grid32" class="grid-32"></div>
-      <div id="gSection" class="g-section">
-        <div id="gTitle" class="g-title">* Extracted 5g-Block (18 Elements, ℓ = 4)</div>
-        <div id="gRow" class="g-row"></div>
+    <div class="btn-group" role="group" aria-label="Block Filter">
+      <button class="block-btn active" data-block="all" onclick="setBlockFilter('all')">All Blocks</button>
+      <button class="block-btn" data-block="s" onclick="setBlockFilter('s')">s-block</button>
+      <button class="block-btn" data-block="p" onclick="setBlockFilter('p')">p-block</button>
+      <button class="block-btn" data-block="d" onclick="setBlockFilter('d')">d-block</button>
+      <button class="block-btn" data-block="f" onclick="setBlockFilter('f')">f-block</button>
+      <button class="block-btn" data-block="g" onclick="setBlockFilter('g')">5g-block</button>
+    </div>
+
+    <label class="toggle-pill">
+      <input type="checkbox" id="toggle-unknown" checked onchange="renderAll()">
+      Show Unknown Names (Z ≥ 119)
+    </label>
+
+    <label class="toggle-pill">
+      <input type="checkbox" id="toggle-primes" onchange="renderAll()">
+      Highlight Primes
+    </label>
+  </div>
+
+  <div class="workspace">
+    <div class="stage-card">
+      <div class="stage-header">
+        <span id="stage-hint">Click &amp; drag anywhere to pan • Mouse wheel or buttons to zoom • Click any element or the 5g anchor to inspect</span>
+        <div class="zoom-controls">
+          <button onclick="zoomBy(0.85)" title="Zoom Out">−</button>
+          <span class="zoom-readout" id="zoom-pct">100%</span>
+          <button onclick="zoomBy(1.18)" title="Zoom In">+</button>
+          <button onclick="fitViewport()" title="Fit to Window">Fit</button>
+          <button onclick="resetViewport()" title="Reset 100%">100%</button>
+        </div>
+      </div>
+
+      <div class="pan-zoom-viewport" id="viewport">
+        <div class="pan-zoom-stage" id="stage">
+          <div id="grid-container" class="grid-canvas"></div>
+          <svg id="polar-svg" viewBox="-480 -480 960 960" style="display:none;"></svg>
+        </div>
       </div>
     </div>
-    <div id="polarView">
-      <svg id="polarSvg" viewBox="-420 -420 840 840" width="760" height="760"></svg>
-    </div>
+
+    <aside class="inspector" id="inspector"></aside>
   </div>
 
-  <aside class="inspector">
-    <div id="inspCard" class="insp-card blk-s">
-      <div id="inspZ" class="insp-z">Z = 1</div>
-      <div id="inspSym" class="insp-sym">H</div>
-      <div id="inspName" class="insp-name">Hydrogen</div>
-      <div id="inspStatus" class="insp-status">Confirmed IUPAC Element</div>
-    </div>
-    <div class="insp-row"><span>Orbital Block</span><span id="inspBlock">1s (ℓ = 0)</span></div>
-    <div class="insp-row"><span>Period / Ring (R)</span><span id="inspPeriod">Period 1</span></div>
-    <div class="insp-row"><span>32-Col Group</span><span id="inspGroup">Group 1</span></div>
-    <div class="insp-row"><span>2πn Ring Circumference</span><span id="inspCirc">2π</span></div>
-    <div class="insp-row"><span>Polar Angle (θ)</span><span id="inspAngle">π (180.0°)</span></div>
-    <div class="insp-row"><span>Prime Number?</span><span id="inspPrime">No (Empty product)</span></div>
-    <div id="inspNote" class="insp-note">Click any element cell or the purple 5g anchor cell in Period 8 to inspect its quantum lattice coordinates.</div>
-  </aside>
+  <footer>
+    Reference: <a href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">Resonant Mechanics — The Symphony of Existence (zenodo.org/records/21976120)</a>
+  </footer>
 </div>
 
-<footer>
-  Source &amp; Theoretical Framework: <a href="https://zenodo.org/records/21976120" target="_blank" rel="noopener noreferrer">https://zenodo.org/records/21976120</a>
-</footer>
-
 <script>
-const ELEMENTS = [{"z": 1, "sym": "H", "name": "Hydrogen", "known": true, "prime": false, "factors": "Empty product (1)", "m": {"n": 1, "l": 0, "sub": "1s", "blk": "s", "per": 1}, "m_row": 1, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 2, "p": {"n": 1, "l": 0, "sub": "1s", "blk": "s", "per": 1}, "p_row": 1, "p_col": 1, "p_g_idx": null}, {"z": 2, "sym": "He", "name": "Helium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 1, "l": 0, "sub": "1s", "blk": "s", "per": 1}, "m_row": 1, "m_col": 32, "m_g_idx": null, "k_step": 2, "l_r": 2, "p": {"n": 1, "l": 0, "sub": "1s", "blk": "s", "per": 1}, "p_row": 1, "p_col": 32, "p_g_idx": null}, {"z": 3, "sym": "Li", "name": "Lithium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 2, "l": 0, "sub": "2s", "blk": "s", "per": 2}, "m_row": 2, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 8, "p": {"n": 2, "l": 0, "sub": "2s", "blk": "s", "per": 2}, "p_row": 2, "p_col": 1, "p_g_idx": null}, {"z": 4, "sym": "Be", "name": "Beryllium", "known": true, "prime": false, "factors": "2 \u00d7 2", "m": {"n": 2, "l": 0, "sub": "2s", "blk": "s", "per": 2}, "m_row": 2, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 8, "p": {"n": 2, "l": 0, "sub": "2s", "blk": "s", "per": 2}, "p_row": 2, "p_col": 2, "p_g_idx": null}, {"z": 5, "sym": "B", "name": "Boron", "known": true, "prime": true, "factors": "Prime", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 27, "m_g_idx": null, "k_step": 3, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 27, "p_g_idx": null}, {"z": 6, "sym": "C", "name": "Carbon", "known": true, "prime": false, "factors": "2 \u00d7 3", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 28, "m_g_idx": null, "k_step": 4, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 28, "p_g_idx": null}, {"z": 7, "sym": "N", "name": "Nitrogen", "known": true, "prime": true, "factors": "Prime", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 29, "m_g_idx": null, "k_step": 5, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 29, "p_g_idx": null}, {"z": 8, "sym": "O", "name": "Oxygen", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 30, "m_g_idx": null, "k_step": 6, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 30, "p_g_idx": null}, {"z": 9, "sym": "F", "name": "Fluorine", "known": true, "prime": false, "factors": "3 \u00d7 3", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 31, "m_g_idx": null, "k_step": 7, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 31, "p_g_idx": null}, {"z": 10, "sym": "Ne", "name": "Neon", "known": true, "prime": false, "factors": "2 \u00d7 5", "m": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "m_row": 2, "m_col": 32, "m_g_idx": null, "k_step": 8, "l_r": 8, "p": {"n": 2, "l": 1, "sub": "2p", "blk": "p", "per": 2}, "p_row": 2, "p_col": 32, "p_g_idx": null}, {"z": 11, "sym": "Na", "name": "Sodium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 3, "l": 0, "sub": "3s", "blk": "s", "per": 3}, "m_row": 3, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 8, "p": {"n": 3, "l": 0, "sub": "3s", "blk": "s", "per": 3}, "p_row": 3, "p_col": 1, "p_g_idx": null}, {"z": 12, "sym": "Mg", "name": "Magnesium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 3", "m": {"n": 3, "l": 0, "sub": "3s", "blk": "s", "per": 3}, "m_row": 3, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 8, "p": {"n": 3, "l": 0, "sub": "3s", "blk": "s", "per": 3}, "p_row": 3, "p_col": 2, "p_g_idx": null}, {"z": 13, "sym": "Al", "name": "Aluminium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 27, "m_g_idx": null, "k_step": 3, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 27, "p_g_idx": null}, {"z": 14, "sym": "Si", "name": "Silicon", "known": true, "prime": false, "factors": "2 \u00d7 7", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 28, "m_g_idx": null, "k_step": 4, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 28, "p_g_idx": null}, {"z": 15, "sym": "P", "name": "Phosphorus", "known": true, "prime": false, "factors": "3 \u00d7 5", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 29, "m_g_idx": null, "k_step": 5, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 29, "p_g_idx": null}, {"z": 16, "sym": "S", "name": "Sulfur", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 30, "m_g_idx": null, "k_step": 6, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 30, "p_g_idx": null}, {"z": 17, "sym": "Cl", "name": "Chlorine", "known": true, "prime": true, "factors": "Prime", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 31, "m_g_idx": null, "k_step": 7, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 31, "p_g_idx": null}, {"z": 18, "sym": "Ar", "name": "Argon", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 3", "m": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "m_row": 3, "m_col": 32, "m_g_idx": null, "k_step": 8, "l_r": 8, "p": {"n": 3, "l": 1, "sub": "3p", "blk": "p", "per": 3}, "p_row": 3, "p_col": 32, "p_g_idx": null}, {"z": 19, "sym": "K", "name": "Potassium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 0, "sub": "4s", "blk": "s", "per": 4}, "m_row": 4, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 18, "p": {"n": 4, "l": 0, "sub": "4s", "blk": "s", "per": 4}, "p_row": 4, "p_col": 1, "p_g_idx": null}, {"z": 20, "sym": "Ca", "name": "Calcium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 5", "m": {"n": 4, "l": 0, "sub": "4s", "blk": "s", "per": 4}, "m_row": 4, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 18, "p": {"n": 4, "l": 0, "sub": "4s", "blk": "s", "per": 4}, "p_row": 4, "p_col": 2, "p_g_idx": null}, {"z": 21, "sym": "Sc", "name": "Scandium", "known": true, "prime": false, "factors": "3 \u00d7 7", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 17, "m_g_idx": null, "k_step": 3, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 17, "p_g_idx": null}, {"z": 22, "sym": "Ti", "name": "Titanium", "known": true, "prime": false, "factors": "2 \u00d7 11", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 18, "m_g_idx": null, "k_step": 4, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 18, "p_g_idx": null}, {"z": 23, "sym": "V", "name": "Vanadium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 19, "m_g_idx": null, "k_step": 5, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 19, "p_g_idx": null}, {"z": 24, "sym": "Cr", "name": "Chromium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 3", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 20, "m_g_idx": null, "k_step": 6, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 20, "p_g_idx": null}, {"z": 25, "sym": "Mn", "name": "Manganese", "known": true, "prime": false, "factors": "5 \u00d7 5", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 21, "m_g_idx": null, "k_step": 7, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 21, "p_g_idx": null}, {"z": 26, "sym": "Fe", "name": "Iron", "known": true, "prime": false, "factors": "2 \u00d7 13", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 22, "m_g_idx": null, "k_step": 8, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 22, "p_g_idx": null}, {"z": 27, "sym": "Co", "name": "Cobalt", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 3", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 23, "m_g_idx": null, "k_step": 9, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 23, "p_g_idx": null}, {"z": 28, "sym": "Ni", "name": "Nickel", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 7", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 24, "m_g_idx": null, "k_step": 10, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 24, "p_g_idx": null}, {"z": 29, "sym": "Cu", "name": "Copper", "known": true, "prime": true, "factors": "Prime", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 25, "m_g_idx": null, "k_step": 11, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 25, "p_g_idx": null}, {"z": 30, "sym": "Zn", "name": "Zinc", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 5", "m": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "m_row": 4, "m_col": 26, "m_g_idx": null, "k_step": 12, "l_r": 18, "p": {"n": 3, "l": 2, "sub": "3d", "blk": "d", "per": 4}, "p_row": 4, "p_col": 26, "p_g_idx": null}, {"z": 31, "sym": "Ga", "name": "Gallium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 27, "m_g_idx": null, "k_step": 13, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 27, "p_g_idx": null}, {"z": 32, "sym": "Ge", "name": "Germanium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 28, "m_g_idx": null, "k_step": 14, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 28, "p_g_idx": null}, {"z": 33, "sym": "As", "name": "Arsenic", "known": true, "prime": false, "factors": "3 \u00d7 11", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 29, "m_g_idx": null, "k_step": 15, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 29, "p_g_idx": null}, {"z": 34, "sym": "Se", "name": "Selenium", "known": true, "prime": false, "factors": "2 \u00d7 17", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 30, "m_g_idx": null, "k_step": 16, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 30, "p_g_idx": null}, {"z": 35, "sym": "Br", "name": "Bromine", "known": true, "prime": false, "factors": "5 \u00d7 7", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 31, "m_g_idx": null, "k_step": 17, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 31, "p_g_idx": null}, {"z": 36, "sym": "Kr", "name": "Krypton", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 3", "m": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "m_row": 4, "m_col": 32, "m_g_idx": null, "k_step": 18, "l_r": 18, "p": {"n": 4, "l": 1, "sub": "4p", "blk": "p", "per": 4}, "p_row": 4, "p_col": 32, "p_g_idx": null}, {"z": 37, "sym": "Rb", "name": "Rubidium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 0, "sub": "5s", "blk": "s", "per": 5}, "m_row": 5, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 18, "p": {"n": 5, "l": 0, "sub": "5s", "blk": "s", "per": 5}, "p_row": 5, "p_col": 1, "p_g_idx": null}, {"z": 38, "sym": "Sr", "name": "Strontium", "known": true, "prime": false, "factors": "2 \u00d7 19", "m": {"n": 5, "l": 0, "sub": "5s", "blk": "s", "per": 5}, "m_row": 5, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 18, "p": {"n": 5, "l": 0, "sub": "5s", "blk": "s", "per": 5}, "p_row": 5, "p_col": 2, "p_g_idx": null}, {"z": 39, "sym": "Y", "name": "Yttrium", "known": true, "prime": false, "factors": "3 \u00d7 13", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 17, "m_g_idx": null, "k_step": 3, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 17, "p_g_idx": null}, {"z": 40, "sym": "Zr", "name": "Zirconium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 5", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 18, "m_g_idx": null, "k_step": 4, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 18, "p_g_idx": null}, {"z": 41, "sym": "Nb", "name": "Niobium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 19, "m_g_idx": null, "k_step": 5, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 19, "p_g_idx": null}, {"z": 42, "sym": "Mo", "name": "Molybdenum", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 7", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 20, "m_g_idx": null, "k_step": 6, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 20, "p_g_idx": null}, {"z": 43, "sym": "Tc", "name": "Technetium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 21, "m_g_idx": null, "k_step": 7, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 21, "p_g_idx": null}, {"z": 44, "sym": "Ru", "name": "Ruthenium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 11", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 22, "m_g_idx": null, "k_step": 8, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 22, "p_g_idx": null}, {"z": 45, "sym": "Rh", "name": "Rhodium", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 5", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 23, "m_g_idx": null, "k_step": 9, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 23, "p_g_idx": null}, {"z": 46, "sym": "Pd", "name": "Palladium", "known": true, "prime": false, "factors": "2 \u00d7 23", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 24, "m_g_idx": null, "k_step": 10, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 24, "p_g_idx": null}, {"z": 47, "sym": "Ag", "name": "Silver", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 25, "m_g_idx": null, "k_step": 11, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 25, "p_g_idx": null}, {"z": 48, "sym": "Cd", "name": "Cadmium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 3", "m": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "m_row": 5, "m_col": 26, "m_g_idx": null, "k_step": 12, "l_r": 18, "p": {"n": 4, "l": 2, "sub": "4d", "blk": "d", "per": 5}, "p_row": 5, "p_col": 26, "p_g_idx": null}, {"z": 49, "sym": "In", "name": "Indium", "known": true, "prime": false, "factors": "7 \u00d7 7", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 27, "m_g_idx": null, "k_step": 13, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 27, "p_g_idx": null}, {"z": 50, "sym": "Sn", "name": "Tin", "known": true, "prime": false, "factors": "2 \u00d7 5 \u00d7 5", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 28, "m_g_idx": null, "k_step": 14, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 28, "p_g_idx": null}, {"z": 51, "sym": "Sb", "name": "Antimony", "known": true, "prime": false, "factors": "3 \u00d7 17", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 29, "m_g_idx": null, "k_step": 15, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 29, "p_g_idx": null}, {"z": 52, "sym": "Te", "name": "Tellurium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 13", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 30, "m_g_idx": null, "k_step": 16, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 30, "p_g_idx": null}, {"z": 53, "sym": "I", "name": "Iodine", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 31, "m_g_idx": null, "k_step": 17, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 31, "p_g_idx": null}, {"z": 54, "sym": "Xe", "name": "Xenon", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 3 \u00d7 3", "m": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "m_row": 5, "m_col": 32, "m_g_idx": null, "k_step": 18, "l_r": 18, "p": {"n": 5, "l": 1, "sub": "5p", "blk": "p", "per": 5}, "p_row": 5, "p_col": 32, "p_g_idx": null}, {"z": 55, "sym": "Cs", "name": "Caesium", "known": true, "prime": false, "factors": "5 \u00d7 11", "m": {"n": 6, "l": 0, "sub": "6s", "blk": "s", "per": 6}, "m_row": 6, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 32, "p": {"n": 6, "l": 0, "sub": "6s", "blk": "s", "per": 6}, "p_row": 6, "p_col": 1, "p_g_idx": null}, {"z": 56, "sym": "Ba", "name": "Barium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 7", "m": {"n": 6, "l": 0, "sub": "6s", "blk": "s", "per": 6}, "m_row": 6, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 32, "p": {"n": 6, "l": 0, "sub": "6s", "blk": "s", "per": 6}, "p_row": 6, "p_col": 2, "p_g_idx": null}, {"z": 57, "sym": "La", "name": "Lanthanum", "known": true, "prime": false, "factors": "3 \u00d7 19", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 3, "m_g_idx": null, "k_step": 3, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 3, "p_g_idx": null}, {"z": 58, "sym": "Ce", "name": "Cerium", "known": true, "prime": false, "factors": "2 \u00d7 29", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 4, "m_g_idx": null, "k_step": 4, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 4, "p_g_idx": null}, {"z": 59, "sym": "Pr", "name": "Praseodymium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 5, "m_g_idx": null, "k_step": 5, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 5, "p_g_idx": null}, {"z": 60, "sym": "Nd", "name": "Neodymium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 5", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 6, "m_g_idx": null, "k_step": 6, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 6, "p_g_idx": null}, {"z": 61, "sym": "Pm", "name": "Promethium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 7, "m_g_idx": null, "k_step": 7, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 7, "p_g_idx": null}, {"z": 62, "sym": "Sm", "name": "Samarium", "known": true, "prime": false, "factors": "2 \u00d7 31", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 8, "m_g_idx": null, "k_step": 8, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 8, "p_g_idx": null}, {"z": 63, "sym": "Eu", "name": "Europium", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 7", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 9, "m_g_idx": null, "k_step": 9, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 9, "p_g_idx": null}, {"z": 64, "sym": "Gd", "name": "Gadolinium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 10, "m_g_idx": null, "k_step": 10, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 10, "p_g_idx": null}, {"z": 65, "sym": "Tb", "name": "Terbium", "known": true, "prime": false, "factors": "5 \u00d7 13", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 11, "m_g_idx": null, "k_step": 11, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 11, "p_g_idx": null}, {"z": 66, "sym": "Dy", "name": "Dysprosium", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 11", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 12, "m_g_idx": null, "k_step": 12, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 12, "p_g_idx": null}, {"z": 67, "sym": "Ho", "name": "Holmium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 13, "m_g_idx": null, "k_step": 13, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 13, "p_g_idx": null}, {"z": 68, "sym": "Er", "name": "Erbium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 17", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 14, "m_g_idx": null, "k_step": 14, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 14, "p_g_idx": null}, {"z": 69, "sym": "Tm", "name": "Thulium", "known": true, "prime": false, "factors": "3 \u00d7 23", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 15, "m_g_idx": null, "k_step": 15, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 15, "p_g_idx": null}, {"z": 70, "sym": "Yb", "name": "Ytterbium", "known": true, "prime": false, "factors": "2 \u00d7 5 \u00d7 7", "m": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "m_row": 6, "m_col": 16, "m_g_idx": null, "k_step": 16, "l_r": 32, "p": {"n": 4, "l": 3, "sub": "4f", "blk": "f", "per": 6}, "p_row": 6, "p_col": 16, "p_g_idx": null}, {"z": 71, "sym": "Lu", "name": "Lutetium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 17, "m_g_idx": null, "k_step": 17, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 17, "p_g_idx": null}, {"z": 72, "sym": "Hf", "name": "Hafnium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 3 \u00d7 3", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 18, "m_g_idx": null, "k_step": 18, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 18, "p_g_idx": null}, {"z": 73, "sym": "Ta", "name": "Tantalum", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 19, "m_g_idx": null, "k_step": 19, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 19, "p_g_idx": null}, {"z": 74, "sym": "W", "name": "Tungsten", "known": true, "prime": false, "factors": "2 \u00d7 37", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 20, "m_g_idx": null, "k_step": 20, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 20, "p_g_idx": null}, {"z": 75, "sym": "Re", "name": "Rhenium", "known": true, "prime": false, "factors": "3 \u00d7 5 \u00d7 5", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 21, "m_g_idx": null, "k_step": 21, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 21, "p_g_idx": null}, {"z": 76, "sym": "Os", "name": "Osmium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 19", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 22, "m_g_idx": null, "k_step": 22, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 22, "p_g_idx": null}, {"z": 77, "sym": "Ir", "name": "Iridium", "known": true, "prime": false, "factors": "7 \u00d7 11", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 23, "m_g_idx": null, "k_step": 23, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 23, "p_g_idx": null}, {"z": 78, "sym": "Pt", "name": "Platinum", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 13", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 24, "m_g_idx": null, "k_step": 24, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 24, "p_g_idx": null}, {"z": 79, "sym": "Au", "name": "Gold", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 25, "m_g_idx": null, "k_step": 25, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 25, "p_g_idx": null}, {"z": 80, "sym": "Hg", "name": "Mercury", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 5", "m": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "m_row": 6, "m_col": 26, "m_g_idx": null, "k_step": 26, "l_r": 32, "p": {"n": 5, "l": 2, "sub": "5d", "blk": "d", "per": 6}, "p_row": 6, "p_col": 26, "p_g_idx": null}, {"z": 81, "sym": "Tl", "name": "Thallium", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 3 \u00d7 3", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 27, "m_g_idx": null, "k_step": 27, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 27, "p_g_idx": null}, {"z": 82, "sym": "Pb", "name": "Lead", "known": true, "prime": false, "factors": "2 \u00d7 41", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 28, "m_g_idx": null, "k_step": 28, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 28, "p_g_idx": null}, {"z": 83, "sym": "Bi", "name": "Bismuth", "known": true, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 29, "m_g_idx": null, "k_step": 29, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 29, "p_g_idx": null}, {"z": 84, "sym": "Po", "name": "Polonium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 7", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 30, "m_g_idx": null, "k_step": 30, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 30, "p_g_idx": null}, {"z": 85, "sym": "At", "name": "Astatine", "known": true, "prime": false, "factors": "5 \u00d7 17", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 31, "m_g_idx": null, "k_step": 31, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 31, "p_g_idx": null}, {"z": 86, "sym": "Rn", "name": "Radon", "known": true, "prime": false, "factors": "2 \u00d7 43", "m": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "m_row": 6, "m_col": 32, "m_g_idx": null, "k_step": 32, "l_r": 32, "p": {"n": 6, "l": 1, "sub": "6p", "blk": "p", "per": 6}, "p_row": 6, "p_col": 32, "p_g_idx": null}, {"z": 87, "sym": "Fr", "name": "Francium", "known": true, "prime": false, "factors": "3 \u00d7 29", "m": {"n": 7, "l": 0, "sub": "7s", "blk": "s", "per": 7}, "m_row": 7, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 32, "p": {"n": 7, "l": 0, "sub": "7s", "blk": "s", "per": 7}, "p_row": 7, "p_col": 1, "p_g_idx": null}, {"z": 88, "sym": "Ra", "name": "Radium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 11", "m": {"n": 7, "l": 0, "sub": "7s", "blk": "s", "per": 7}, "m_row": 7, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 32, "p": {"n": 7, "l": 0, "sub": "7s", "blk": "s", "per": 7}, "p_row": 7, "p_col": 2, "p_g_idx": null}, {"z": 89, "sym": "Ac", "name": "Actinium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 3, "m_g_idx": null, "k_step": 3, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 3, "p_g_idx": null}, {"z": 90, "sym": "Th", "name": "Thorium", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 3 \u00d7 5", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 4, "m_g_idx": null, "k_step": 4, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 4, "p_g_idx": null}, {"z": 91, "sym": "Pa", "name": "Protactinium", "known": true, "prime": false, "factors": "7 \u00d7 13", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 5, "m_g_idx": null, "k_step": 5, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 5, "p_g_idx": null}, {"z": 92, "sym": "U", "name": "Uranium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 23", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 6, "m_g_idx": null, "k_step": 6, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 6, "p_g_idx": null}, {"z": 93, "sym": "Np", "name": "Neptunium", "known": true, "prime": false, "factors": "3 \u00d7 31", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 7, "m_g_idx": null, "k_step": 7, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 7, "p_g_idx": null}, {"z": 94, "sym": "Pu", "name": "Plutonium", "known": true, "prime": false, "factors": "2 \u00d7 47", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 8, "m_g_idx": null, "k_step": 8, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 8, "p_g_idx": null}, {"z": 95, "sym": "Am", "name": "Americium", "known": true, "prime": false, "factors": "5 \u00d7 19", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 9, "m_g_idx": null, "k_step": 9, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 9, "p_g_idx": null}, {"z": 96, "sym": "Cm", "name": "Curium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 3", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 10, "m_g_idx": null, "k_step": 10, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 10, "p_g_idx": null}, {"z": 97, "sym": "Bk", "name": "Berkelium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 11, "m_g_idx": null, "k_step": 11, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 11, "p_g_idx": null}, {"z": 98, "sym": "Cf", "name": "Californium", "known": true, "prime": false, "factors": "2 \u00d7 7 \u00d7 7", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 12, "m_g_idx": null, "k_step": 12, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 12, "p_g_idx": null}, {"z": 99, "sym": "Es", "name": "Einsteinium", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 11", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 13, "m_g_idx": null, "k_step": 13, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 13, "p_g_idx": null}, {"z": 100, "sym": "Fm", "name": "Fermium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 5 \u00d7 5", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 14, "m_g_idx": null, "k_step": 14, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 14, "p_g_idx": null}, {"z": 101, "sym": "Md", "name": "Mendelevium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 15, "m_g_idx": null, "k_step": 15, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 15, "p_g_idx": null}, {"z": 102, "sym": "No", "name": "Nobelium", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 17", "m": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "m_row": 7, "m_col": 16, "m_g_idx": null, "k_step": 16, "l_r": 32, "p": {"n": 5, "l": 3, "sub": "5f", "blk": "f", "per": 7}, "p_row": 7, "p_col": 16, "p_g_idx": null}, {"z": 103, "sym": "Lr", "name": "Lawrencium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 17, "m_g_idx": null, "k_step": 17, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 17, "p_g_idx": null}, {"z": 104, "sym": "Rf", "name": "Rutherfordium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 13", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 18, "m_g_idx": null, "k_step": 18, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 18, "p_g_idx": null}, {"z": 105, "sym": "Db", "name": "Dubnium", "known": true, "prime": false, "factors": "3 \u00d7 5 \u00d7 7", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 19, "m_g_idx": null, "k_step": 19, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 19, "p_g_idx": null}, {"z": 106, "sym": "Sg", "name": "Seaborgium", "known": true, "prime": false, "factors": "2 \u00d7 53", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 20, "m_g_idx": null, "k_step": 20, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 20, "p_g_idx": null}, {"z": 107, "sym": "Bh", "name": "Bohrium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 21, "m_g_idx": null, "k_step": 21, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 21, "p_g_idx": null}, {"z": 108, "sym": "Hs", "name": "Hassium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 3 \u00d7 3", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 22, "m_g_idx": null, "k_step": 22, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 22, "p_g_idx": null}, {"z": 109, "sym": "Mt", "name": "Meitnerium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 23, "m_g_idx": null, "k_step": 23, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 23, "p_g_idx": null}, {"z": 110, "sym": "Ds", "name": "Darmstadtium", "known": true, "prime": false, "factors": "2 \u00d7 5 \u00d7 11", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 24, "m_g_idx": null, "k_step": 24, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 24, "p_g_idx": null}, {"z": 111, "sym": "Rg", "name": "Roentgenium", "known": true, "prime": false, "factors": "3 \u00d7 37", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 25, "m_g_idx": null, "k_step": 25, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 25, "p_g_idx": null}, {"z": 112, "sym": "Cn", "name": "Copernicium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 7", "m": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "m_row": 7, "m_col": 26, "m_g_idx": null, "k_step": 26, "l_r": 32, "p": {"n": 6, "l": 2, "sub": "6d", "blk": "d", "per": 7}, "p_row": 7, "p_col": 26, "p_g_idx": null}, {"z": 113, "sym": "Nh", "name": "Nihonium", "known": true, "prime": true, "factors": "Prime", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 27, "m_g_idx": null, "k_step": 27, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 27, "p_g_idx": null}, {"z": 114, "sym": "Fl", "name": "Flerovium", "known": true, "prime": false, "factors": "2 \u00d7 3 \u00d7 19", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 28, "m_g_idx": null, "k_step": 28, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 28, "p_g_idx": null}, {"z": 115, "sym": "Mc", "name": "Moscovium", "known": true, "prime": false, "factors": "5 \u00d7 23", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 29, "m_g_idx": null, "k_step": 29, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 29, "p_g_idx": null}, {"z": 116, "sym": "Lv", "name": "Livermorium", "known": true, "prime": false, "factors": "2 \u00d7 2 \u00d7 29", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 30, "m_g_idx": null, "k_step": 30, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 30, "p_g_idx": null}, {"z": 117, "sym": "Ts", "name": "Tennessine", "known": true, "prime": false, "factors": "3 \u00d7 3 \u00d7 13", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 31, "m_g_idx": null, "k_step": 31, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 31, "p_g_idx": null}, {"z": 118, "sym": "Og", "name": "Oganesson", "known": true, "prime": false, "factors": "2 \u00d7 59", "m": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "m_row": 7, "m_col": 32, "m_g_idx": null, "k_step": 32, "l_r": 32, "p": {"n": 7, "l": 1, "sub": "7p", "blk": "p", "per": 7}, "p_row": 7, "p_col": 32, "p_g_idx": null}, {"z": 119, "sym": "Uue", "name": "Ununennium", "known": false, "prime": false, "factors": "7 \u00d7 17", "m": {"n": 8, "l": 0, "sub": "8s", "blk": "s", "per": 8}, "m_row": 8, "m_col": 1, "m_g_idx": null, "k_step": 1, "l_r": 50, "p": {"n": 8, "l": 0, "sub": "8s", "blk": "s", "per": 8}, "p_row": 8, "p_col": 1, "p_g_idx": null}, {"z": 120, "sym": "Ubn", "name": "Unbinilium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 3 \u00d7 5", "m": {"n": 8, "l": 0, "sub": "8s", "blk": "s", "per": 8}, "m_row": 8, "m_col": 2, "m_g_idx": null, "k_step": 2, "l_r": 50, "p": {"n": 8, "l": 0, "sub": "8s", "blk": "s", "per": 8}, "p_row": 8, "p_col": 2, "p_g_idx": null}, {"z": 121, "sym": "Ubu", "name": "Unbiunium", "known": false, "prime": false, "factors": "11 \u00d7 11", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 1, "k_step": 3, "l_r": 50, "p": {"n": 8, "l": 1, "sub": "8p1/2", "blk": "p", "per": 8}, "p_row": 8, "p_col": 27, "p_g_idx": null}, {"z": 122, "sym": "Ubb", "name": "Unbibium", "known": false, "prime": false, "factors": "2 \u00d7 61", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 2, "k_step": 4, "l_r": 50, "p": {"n": 8, "l": 1, "sub": "8p1/2", "blk": "p", "per": 8}, "p_row": 8, "p_col": 28, "p_g_idx": null}, {"z": 123, "sym": "Ubt", "name": "Unbitrium", "known": false, "prime": false, "factors": "3 \u00d7 41", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 3, "k_step": 5, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d3/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 17, "p_g_idx": null}, {"z": 124, "sym": "Ubq", "name": "Unbiquadium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 31", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 4, "k_step": 6, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d3/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 18, "p_g_idx": null}, {"z": 125, "sym": "Ubp", "name": "Unbipentium", "known": false, "prime": false, "factors": "5 \u00d7 5 \u00d7 5", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 5, "k_step": 7, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 1}, {"z": 126, "sym": "Ubh", "name": "Unbihexium", "known": false, "prime": false, "factors": "2 \u00d7 3 \u00d7 3 \u00d7 7", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 6, "k_step": 8, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 2}, {"z": 127, "sym": "Ubs", "name": "Unbiseptium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 7, "k_step": 9, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 3}, {"z": 128, "sym": "Ubo", "name": "Unbioctium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 8, "k_step": 10, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 4}, {"z": 129, "sym": "Ube", "name": "Unbiennium", "known": false, "prime": false, "factors": "3 \u00d7 43", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 9, "k_step": 11, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 5}, {"z": 130, "sym": "Utn", "name": "Untrinilium", "known": false, "prime": false, "factors": "2 \u00d7 5 \u00d7 13", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 10, "k_step": 12, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 6}, {"z": 131, "sym": "Utu", "name": "Untriunium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 11, "k_step": 13, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 7}, {"z": 132, "sym": "Utb", "name": "Untribium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 11", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 12, "k_step": 14, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 8}, {"z": 133, "sym": "Utt", "name": "Untritrium", "known": false, "prime": false, "factors": "7 \u00d7 19", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 13, "k_step": 15, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 9}, {"z": 134, "sym": "Utq", "name": "Untriquadium", "known": false, "prime": false, "factors": "2 \u00d7 67", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 14, "k_step": 16, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 10}, {"z": 135, "sym": "Utp", "name": "Untripentium", "known": false, "prime": false, "factors": "3 \u00d7 3 \u00d7 3 \u00d7 5", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 15, "k_step": 17, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 11}, {"z": 136, "sym": "Uth", "name": "Untrihexium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 17", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 16, "k_step": 18, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 12}, {"z": 137, "sym": "Uts", "name": "Untriseptium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 17, "k_step": 19, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 13}, {"z": 138, "sym": "Uto", "name": "Untrioctium", "known": false, "prime": false, "factors": "2 \u00d7 3 \u00d7 23", "m": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "m_row": 8, "m_col": -1, "m_g_idx": 18, "k_step": 20, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 14}, {"z": 139, "sym": "Ute", "name": "Untriennium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 3, "m_g_idx": null, "k_step": 21, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 15}, {"z": 140, "sym": "Uqn", "name": "Unquadnilium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 5 \u00d7 7", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 4, "m_g_idx": null, "k_step": 22, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 16}, {"z": 141, "sym": "Uqu", "name": "Unquadunium", "known": false, "prime": false, "factors": "3 \u00d7 47", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 5, "m_g_idx": null, "k_step": 23, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 17}, {"z": 142, "sym": "Uqb", "name": "Unquadbium", "known": false, "prime": false, "factors": "2 \u00d7 71", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 6, "m_g_idx": null, "k_step": 24, "l_r": 50, "p": {"n": 5, "l": 4, "sub": "5g", "blk": "5g", "per": 8}, "p_row": 8, "p_col": -1, "p_g_idx": 18}, {"z": 143, "sym": "Uqt", "name": "Unquadtrium", "known": false, "prime": false, "factors": "11 \u00d7 13", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 7, "m_g_idx": null, "k_step": 25, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 3, "p_g_idx": null}, {"z": 144, "sym": "Uqq", "name": "Unquadquadium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 3 \u00d7 3", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 8, "m_g_idx": null, "k_step": 26, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 4, "p_g_idx": null}, {"z": 145, "sym": "Uqp", "name": "Unquadpentium", "known": false, "prime": false, "factors": "5 \u00d7 29", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 9, "m_g_idx": null, "k_step": 27, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 5, "p_g_idx": null}, {"z": 146, "sym": "Uqh", "name": "Unquadhexium", "known": false, "prime": false, "factors": "2 \u00d7 73", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 10, "m_g_idx": null, "k_step": 28, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 6, "p_g_idx": null}, {"z": 147, "sym": "Uqs", "name": "Unquadseptium", "known": false, "prime": false, "factors": "3 \u00d7 7 \u00d7 7", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 11, "m_g_idx": null, "k_step": 29, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 7, "p_g_idx": null}, {"z": 148, "sym": "Uqo", "name": "Unquadoctium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 37", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 12, "m_g_idx": null, "k_step": 30, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 8, "p_g_idx": null}, {"z": 149, "sym": "Uqe", "name": "Unquadennium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 13, "m_g_idx": null, "k_step": 31, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 9, "p_g_idx": null}, {"z": 150, "sym": "Upn", "name": "Unpentnilium", "known": false, "prime": false, "factors": "2 \u00d7 3 \u00d7 5 \u00d7 5", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 14, "m_g_idx": null, "k_step": 32, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 10, "p_g_idx": null}, {"z": 151, "sym": "Upu", "name": "Unpentunium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 15, "m_g_idx": null, "k_step": 33, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 11, "p_g_idx": null}, {"z": 152, "sym": "Upb", "name": "Unpentbium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 19", "m": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "m_row": 8, "m_col": 16, "m_g_idx": null, "k_step": 34, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 12, "p_g_idx": null}, {"z": 153, "sym": "Upt", "name": "Unpenttrium", "known": false, "prime": false, "factors": "3 \u00d7 3 \u00d7 17", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 17, "m_g_idx": null, "k_step": 35, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 13, "p_g_idx": null}, {"z": 154, "sym": "Upq", "name": "Unpentquadium", "known": false, "prime": false, "factors": "2 \u00d7 7 \u00d7 11", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 18, "m_g_idx": null, "k_step": 36, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 14, "p_g_idx": null}, {"z": 155, "sym": "Upp", "name": "Unpentpentium", "known": false, "prime": false, "factors": "5 \u00d7 31", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 19, "m_g_idx": null, "k_step": 37, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 15, "p_g_idx": null}, {"z": 156, "sym": "Uph", "name": "Unpenthexium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 3 \u00d7 13", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 20, "m_g_idx": null, "k_step": 38, "l_r": 50, "p": {"n": 6, "l": 3, "sub": "6f", "blk": "f", "per": 8}, "p_row": 8, "p_col": 16, "p_g_idx": null}, {"z": 157, "sym": "Ups", "name": "Unpentseptium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 21, "m_g_idx": null, "k_step": 39, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 19, "p_g_idx": null}, {"z": 158, "sym": "Upo", "name": "Unpentoctium", "known": false, "prime": false, "factors": "2 \u00d7 79", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 22, "m_g_idx": null, "k_step": 40, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 20, "p_g_idx": null}, {"z": 159, "sym": "Upe", "name": "Unpentennium", "known": false, "prime": false, "factors": "3 \u00d7 53", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 23, "m_g_idx": null, "k_step": 41, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 21, "p_g_idx": null}, {"z": 160, "sym": "Uhn", "name": "Unhexnilium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 2 \u00d7 5", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 24, "m_g_idx": null, "k_step": 42, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 22, "p_g_idx": null}, {"z": 161, "sym": "Uhu", "name": "Unhexunium", "known": false, "prime": false, "factors": "7 \u00d7 23", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 25, "m_g_idx": null, "k_step": 43, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 23, "p_g_idx": null}, {"z": 162, "sym": "Uhb", "name": "Unhexbium", "known": false, "prime": false, "factors": "2 \u00d7 3 \u00d7 3 \u00d7 3 \u00d7 3", "m": {"n": 7, "l": 2, "sub": "7d", "blk": "d", "per": 8}, "m_row": 8, "m_col": 26, "m_g_idx": null, "k_step": 44, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 24, "p_g_idx": null}, {"z": 163, "sym": "Uht", "name": "Unhextrium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 27, "m_g_idx": null, "k_step": 45, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 25, "p_g_idx": null}, {"z": 164, "sym": "Uhq", "name": "Unhexquadium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 41", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 28, "m_g_idx": null, "k_step": 46, "l_r": 50, "p": {"n": 7, "l": 2, "sub": "7d5/2", "blk": "d", "per": 8}, "p_row": 8, "p_col": 26, "p_g_idx": null}, {"z": 165, "sym": "Uhp", "name": "Unhexpentium", "known": false, "prime": false, "factors": "3 \u00d7 5 \u00d7 11", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 29, "m_g_idx": null, "k_step": 47, "l_r": 50, "p": {"n": 9, "l": 0, "sub": "9s", "blk": "s", "per": 9}, "p_row": 9, "p_col": 29, "p_g_idx": null}, {"z": 166, "sym": "Uhh", "name": "Unhexhexium", "known": false, "prime": false, "factors": "2 \u00d7 83", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 30, "m_g_idx": null, "k_step": 48, "l_r": 50, "p": {"n": 9, "l": 0, "sub": "9s", "blk": "s", "per": 9}, "p_row": 9, "p_col": 30, "p_g_idx": null}, {"z": 167, "sym": "Uhs", "name": "Unhexseptium", "known": false, "prime": true, "factors": "Prime", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 31, "m_g_idx": null, "k_step": 49, "l_r": 50, "p": {"n": 9, "l": 1, "sub": "9p1/2", "blk": "p", "per": 9}, "p_row": 9, "p_col": 1, "p_g_idx": null}, {"z": 168, "sym": "Uho", "name": "Unhexoctium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 2 \u00d7 3 \u00d7 7", "m": {"n": 8, "l": 1, "sub": "8p", "blk": "p", "per": 8}, "m_row": 8, "m_col": 32, "m_g_idx": null, "k_step": 50, "l_r": 50, "p": {"n": 9, "l": 1, "sub": "9p1/2", "blk": "p", "per": 9}, "p_row": 9, "p_col": 2, "p_g_idx": null}, {"z": 169, "sym": "Uhe", "name": "Unhexennium", "known": false, "prime": false, "factors": "13 \u00d7 13", "m": null, "m_row": null, "m_col": null, "m_g_idx": null, "k_step": null, "l_r": null, "p": {"n": 8, "l": 1, "sub": "8p3/2", "blk": "p", "per": 8}, "p_row": 9, "p_col": 27, "p_g_idx": null}, {"z": 170, "sym": "Usn", "name": "Unseptnilium", "known": false, "prime": false, "factors": "2 \u00d7 5 \u00d7 17", "m": null, "m_row": null, "m_col": null, "m_g_idx": null, "k_step": null, "l_r": null, "p": {"n": 8, "l": 1, "sub": "8p3/2", "blk": "p", "per": 8}, "p_row": 9, "p_col": 28, "p_g_idx": null}, {"z": 171, "sym": "Usu", "name": "Unseptunium", "known": false, "prime": false, "factors": "3 \u00d7 3 \u00d7 19", "m": null, "m_row": null, "m_col": null, "m_g_idx": null, "k_step": null, "l_r": null, "p": {"n": 8, "l": 1, "sub": "8p3/2", "blk": "p", "per": 8}, "p_row": 8, "p_col": 31, "p_g_idx": null}, {"z": 172, "sym": "Usb", "name": "Unseptbium", "known": false, "prime": false, "factors": "2 \u00d7 2 \u00d7 43", "m": null, "m_row": null, "m_col": null, "m_g_idx": null, "k_step": null, "l_r": null, "p": {"n": 8, "l": 1, "sub": "8p3/2", "blk": "p", "per": 8}, "p_row": 8, "p_col": 32, "p_g_idx": null}];
+const KNOWN_ELEMENTS = [
+  [1,"H","Hydrogen"],[2,"He","Helium"],
+  [3,"Li","Lithium"],[4,"Be","Beryllium"],[5,"B","Boron"],[6,"C","Carbon"],[7,"N","Nitrogen"],[8,"O","Oxygen"],[9,"F","Fluorine"],[10,"Ne","Neon"],
+  [11,"Na","Sodium"],[12,"Mg","Magnesium"],[13,"Al","Aluminium"],[14,"Si","Silicon"],[15,"P","Phosphorus"],[16,"S","Sulfur"],[17,"Cl","Chlorine"],[18,"Ar","Argon"],
+  [19,"K","Potassium"],[20,"Ca","Calcium"],[21,"Sc","Scandium"],[22,"Ti","Titanium"],[23,"V","Vanadium"],[24,"Cr","Chromium"],[25,"Mn","Manganese"],[26,"Fe","Iron"],[27,"Co","Cobalt"],[28,"Ni","Nickel"],[29,"Cu","Copper"],[30,"Zn","Zinc"],[31,"Ga","Gallium"],[32,"Ge","Germanium"],[33,"As","Arsenic"],[34,"Se","Selenium"],[35,"Br","Bromine"],[36,"Kr","Krypton"],
+  [37,"Rb","Rubidium"],[38,"Sr","Strontium"],[39,"Y","Yttrium"],[40,"Zr","Zirconium"],[41,"Nb","Niobium"],[42,"Mo","Molybdenum"],[43,"Tc","Technetium"],[44,"Ru","Ruthenium"],[45,"Rh","Rhodium"],[46,"Pd","Palladium"],[47,"Ag","Silver"],[48,"Cd","Cadmium"],[49,"In","Indium"],[50,"Sn","Tin"],[51,"Sb","Antimony"],[52,"Te","Tellurium"],[53,"I","Iodine"],[54,"Xe","Xenon"],
+  [55,"Cs","Caesium"],[56,"Ba","Barium"],[57,"La","Lanthanum"],[58,"Ce","Cerium"],[59,"Pr","Praseodymium"],[60,"Nd","Neodymium"],[61,"Pm","Promethium"],[62,"Sm","Samarium"],[63,"Eu","Europium"],[64,"Gd","Gadolinium"],[65,"Tb","Terbium"],[66,"Dy","Dysprosium"],[67,"Ho","Holmium"],[68,"Er","Erbium"],[69,"Tm","Thulium"],[70,"Yb","Ytterbium"],[71,"Lu","Lutetium"],[72,"Hf","Hafnium"],[73,"Ta","Tantalum"],[74,"W","Tungsten"],[75,"Re","Rhenium"],[76,"Os","Osmium"],[77,"Ir","Iridium"],[78,"Pt","Platinum"],[79,"Au","Gold"],[80,"Hg","Mercury"],[81,"Tl","Thallium"],[82,"Pb","Lead"],[83,"Bi","Bismuth"],[84,"Po","Polonium"],[85,"At","Astatine"],[86,"Rn","Radon"],
+  [87,"Fr","Francium"],[88,"Ra","Radium"],[89,"Ac","Actinium"],[90,"Th","Thorium"],[91,"Pa","Protactinium"],[92,"U","Uranium"],[93,"Np","Neptunium"],[94,"Pu","Plutonium"],[95,"Am","Americium"],[96,"Cm","Curium"],[97,"Bk","Berkelium"],[98,"Cf","Californium"],[99,"Es","Einsteinium"],[100,"Fm","Fermium"],[101,"Md","Mendelevium"],[102,"No","Nobelium"],[103,"Lr","Lawrencium"],[104,"Rf","Rutherfordium"],[105,"Db","Dubnium"],[106,"Sg","Seaborgium"],[107,"Bh","Bohrium"],[108,"Hs","Hassium"],[109,"Mt","Meitnerium"],[110,"Ds","Darmstadtium"],[111,"Rg","Roentgenium"],[112,"Cn","Copernicium"],[113,"Nh","Nihonium"],[114,"Fl","Flerovium"],[115,"Mc","Moscovium"],[116,"Lv","Livermorium"],[117,"Ts","Tennessine"],[118,"Og","Oganesson"]
+];
 
-let currentView = 'grid';
-let currentModel = 'madelung';
-let blockFilter = 'all';
-let showUnknown = true;
-let highlightPrimes = false;
-let selectedZ = 1;
+const ROOTS = ["nil","un","bi","tri","quad","pent","hex","sept","oct","enn"];
+function iupacSystematic(z) {
+  const digits = String(z).split("").map(Number);
+  let sym = "";
+  let name = "";
+  digits.forEach((d, idx) => {
+    let r = ROOTS[d];
+    sym += idx === 0 ? r[0].toUpperCase() : r[0];
+    if (idx === digits.length - 1) {
+      if (r.endsWith("i")) r = r.slice(0, -1);
+      name += r + "ium";
+    } else {
+      if (d === 9 && digits[idx + 1] === 0) r = "en";
+      name += r;
+    }
+  });
+  return [sym, name[0].toUpperCase() + name.slice(1)];
+}
+
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+  return true;
+}
+
+function factorize(n) {
+  if (n === 1) return "Empty product (0 primes)";
+  if (isPrime(n)) return "Prime";
+  const parts = [];
+  let x = n;
+  for (let d = 2; d * d <= x; d++) {
+    while (x % d === 0) { parts.push(d); x /= d; }
+  }
+  if (x > 1) parts.push(x);
+  return "No (" + parts.join(" × ") + ")";
+}
 
 function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
 
-function formatTheta(k, lr) {
-  if (!k || !lr) return "Relativistic split";
-  const num = 2 * k;
-  const g = gcd(num, lr);
-  const n = num / g;
-  const d = lr / g;
-  const radStr = d === 1 ? (n === 1 ? "π" : `${n}π`) : `${n === 1 ? "" : n}π / ${d}`;
-  const deg = ((360 * k) / lr).toFixed(2);
-  return `${radStr} (${deg}°)`;
+const ELEMENTS = [];
+const knownMap = new Map(KNOWN_ELEMENTS.map(e => [e[0], e]));
+
+function madelungInfo(z) {
+  const periods = [
+    { r: 1, start: 1, len: 2 },
+    { r: 2, start: 3, len: 8 },
+    { r: 3, start: 11, len: 8 },
+    { r: 4, start: 19, len: 18 },
+    { r: 5, start: 37, len: 18 },
+    { r: 6, start: 55, len: 32 },
+    { r: 7, start: 87, len: 32 },
+    { r: 8, start: 119, len: 50 }
+  ];
+  const p = periods.find(x => z >= x.start && z < x.start + x.len);
+  if (!p) return null;
+  const k = z - p.start + 1;
+  let block = "s", sub = `${p.r}s`, row = p.r, col = k, extracted = false;
+
+  if (p.r === 1) {
+    block = "s"; sub = "1s"; col = k === 1 ? 1 : 32;
+  } else if (p.r === 2 || p.r === 3) {
+    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
+    else { block = "p"; sub = `${p.r}p`; col = k + 24; }
+  } else if (p.r === 4 || p.r === 5) {
+    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
+    else if (k <= 12) { block = "d"; sub = `${p.r - 1}d`; col = k + 14; }
+    else { block = "p"; sub = `${p.r}p`; col = k + 14; }
+  } else if (p.r === 6 || p.r === 7) {
+    if (k <= 2) { block = "s"; sub = `${p.r}s`; col = k; }
+    else if (k <= 16) { block = "f"; sub = `${p.r - 2}f`; col = k; }
+    else if (k <= 26) { block = "d"; sub = `${p.r - 1}d`; col = k; }
+    else { block = "p"; sub = `${p.r}p`; col = k; }
+  } else if (p.r === 8) {
+    if (k <= 2) { block = "s"; sub = "8s"; col = k; }
+    else if (k <= 20) { block = "g"; sub = "5g"; col = k - 2; extracted = true; }
+    else if (k <= 34) { block = "f"; sub = "6f"; col = k - 17; }
+    else if (k <= 44) { block = "d"; sub = "7d"; col = k - 17; }
+    else { block = "p"; sub = "8p"; col = k - 17; }
+  }
+  return { r: p.r, len: p.len, k, block, sub, row, col, extracted };
+}
+
+function pyykkoInfo(z) {
+  if (z <= 118) return madelungInfo(z);
+  let block = "s", sub = "8s", r = 8, col = 1, extracted = false;
+  if (z === 119 || z === 120) {
+    block = "s"; sub = "8s"; r = 8; col = z - 118;
+  } else if (z === 121 || z === 122) {
+    block = "p"; sub = "8p₁/₂"; r = 8; col = z - 94;
+  } else if (z === 123 || z === 124) {
+    block = "d"; sub = "7d₃/₂"; r = 8; col = z - 106;
+  } else if (z >= 125 && z <= 142) {
+    block = "g"; sub = "5g"; r = 8; col = z - 124; extracted = true;
+  } else if (z >= 143 && z <= 156) {
+    block = "f"; sub = "6f"; r = 8; col = z - 139;
+  } else if (z >= 157 && z <= 164) {
+    block = "d"; sub = "7d"; r = 8; col = z - 138;
+  } else if (z === 165 || z === 166) {
+    block = "s"; sub = "9s"; r = 9; col = z - 164;
+  } else if (z >= 167 && z <= 168) {
+    block = "p"; sub = "9p₁/₂"; r = 9; col = z - 140;
+  } else if (z >= 169 && z <= 172) {
+    block = "p"; sub = "8p₃/₂"; r = 8; col = z - 140;
+  }
+  const len = r === 8 ? 54 : 6;
+  const k = z <= 164 ? z - 118 : (z <= 168 ? z - 164 : z - 118);
+  return { r, len, k, block, sub, row: r, col, extracted };
+}
+
+for (let z = 1; z <= 172; z++) {
+  const known = knownMap.get(z);
+  const [sym, name] = known ? [known[1], known[2]] : iupacSystematic(z);
+  ELEMENTS.push({
+    z,
+    sym,
+    name,
+    known: Boolean(known),
+    prime: isPrime(z),
+    factors: factorize(z),
+    madelung: madelungInfo(z),
+    pyykko: pyykkoInfo(z)
+  });
+}
+
+let currentView = "grid";
+let currentModel = "madelung";
+let blockFilter = "all";
+let selectedZ = 121;
+
+/* Pan & Zoom Engine */
+const viewport = document.getElementById("viewport");
+const stage = document.getElementById("stage");
+const zoomPct = document.getElementById("zoom-pct");
+
+let scale = 1;
+let panX = 0;
+let panY = 0;
+let isDragging = false;
+let dragMoved = false;
+let startX = 0;
+let startY = 0;
+
+function applyTransform() {
+  stage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+  zoomPct.textContent = `${Math.round(scale * 100)}%`;
+}
+
+function clampScale(s) {
+  return Math.min(3.2, Math.max(0.28, s));
+}
+
+function zoomAt(factor, clientX, clientY) {
+  const rect = viewport.getBoundingClientRect();
+  const cx = clientX - rect.left;
+  const cy = clientY - rect.top;
+  const newScale = clampScale(scale * factor);
+  const ratio = newScale / scale;
+  panX = cx - (cx - panX) * ratio;
+  panY = cy - (cy - panY) * ratio;
+  scale = newScale;
+  applyTransform();
+}
+
+function zoomBy(factor) {
+  const rect = viewport.getBoundingClientRect();
+  zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+}
+
+function fitViewport() {
+  const rect = viewport.getBoundingClientRect();
+  const contentW = currentView === "grid" ? 1560 : 960;
+  const contentH = currentView === "grid" ? 560 : 960;
+  const fitScale = clampScale(Math.min((rect.width - 24) / contentW, (rect.height - 24) / contentH));
+  scale = fitScale;
+  panX = Math.max(12, (rect.width - contentW * scale) / 2);
+  panY = Math.max(12, (rect.height - contentH * scale) / 2);
+  applyTransform();
+}
+
+function resetViewport() {
+  scale = 1;
+  panX = 12;
+  panY = 12;
+  applyTransform();
+}
+
+viewport.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  isDragging = true;
+  dragMoved = false;
+  startX = e.clientX - panX;
+  startY = e.clientY - panY;
+  viewport.classList.add("dragging");
+});
+
+window.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (Math.abs(dx - panX) > 4 || Math.abs(dy - panY) > 4) {
+    dragMoved = true;
+  }
+  panX = dx;
+  panY = dy;
+  applyTransform();
+});
+
+window.addEventListener("pointerup", () => {
+  if (!isDragging) return;
+  isDragging = false;
+  viewport.classList.remove("dragging");
+  setTimeout(() => { dragMoved = false; }, 30);
+});
+
+viewport.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  zoomAt(factor, e.clientX, e.clientY);
+}, { passive: false });
+
+function handleElementSelect(z) {
+  if (dragMoved) return;
+  selectedZ = z;
+  renderAll();
+}
+
+function handle5gAnchorClick() {
+  if (dragMoved) return;
+  selectedZ = currentModel === "madelung" ? 121 : 125;
+  renderAll();
+  const box = document.getElementById("extracted-5g-box");
+  if (box && currentView === "grid") {
+    const rect = viewport.getBoundingClientRect();
+    panY = Math.min(0, rect.height - 540 * scale);
+    applyTransform();
+  }
 }
 
 function setView(v) {
   currentView = v;
-  document.getElementById('btnViewGrid').classList.toggle('active', v === 'grid');
-  document.getElementById('btnViewPolar').classList.toggle('active', v === 'polar');
-  document.getElementById('gridView').style.display = v === 'grid' ? 'block' : 'none';
-  document.getElementById('polarView').style.display = v === 'polar' ? 'block' : 'none';
-  render();
+  document.getElementById("view-grid-btn").classList.toggle("active", v === "grid");
+  document.getElementById("view-polar-btn").classList.toggle("active", v === "polar");
+  document.getElementById("grid-container").style.display = v === "grid" ? "inline-flex" : "none";
+  document.getElementById("polar-svg").style.display = v === "polar" ? "block" : "none";
+  renderAll();
+  fitViewport();
 }
 
 function setModel(m) {
   currentModel = m;
-  document.getElementById('btnModelMadelung').classList.toggle('active', m === 'madelung');
-  document.getElementById('btnModelPyykko').classList.toggle('active', m === 'pyykko');
-  if (m === 'madelung' && selectedZ > 168) selectedZ = 168;
-  render();
+  document.getElementById("model-madelung-btn").classList.toggle("active", m === "madelung");
+  document.getElementById("model-pyykko-btn").classList.toggle("active", m === "pyykko");
+  if (m === "madelung" && selectedZ > 168) selectedZ = 168;
+  renderAll();
 }
 
-function setBlockFilter(b, btn) {
+function setBlockFilter(b) {
   blockFilter = b;
-  btn.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function toggleUnknown() {
-  showUnknown = !showUnknown;
-  document.getElementById('btnUnknown').classList.toggle('active', showUnknown);
-  render();
-}
-
-function togglePrimes() {
-  highlightPrimes = !highlightPrimes;
-  document.getElementById('btnPrimes').classList.toggle('active', highlightPrimes);
-  render();
-}
-
-function selectElement(z) {
-  selectedZ = z;
-  const el = ELEMENTS[z - 1];
-  const info = currentModel === 'madelung' ? el.m : el.p;
-  if (!info) return;
-
-  const card = document.getElementById('inspCard');
-  card.className = 'insp-card blk-' + info.blk;
-  document.getElementById('inspZ').textContent = `Z = ${el.z}`;
-  document.getElementById('inspSym').textContent = (el.known || showUnknown) ? el.sym : '?';
-  document.getElementById('inspName').textContent = (el.known || showUnknown) ? el.name : `Unknown Element ${el.z}`;
-  document.getElementById('inspStatus').textContent = el.known ? 'Confirmed IUPAC Element' : `Theoretical Period ${info.per} Element`;
-
-  document.getElementById('inspBlock').textContent = `${info.sub} (ℓ = ${info.l})`;
-  document.getElementById('inspPeriod').textContent = `Period ${info.per}`;
-
-  const col = currentModel === 'madelung' ? el.m_col : el.p_col;
-  const gIdx = currentModel === 'madelung' ? el.m_g_idx : el.p_g_idx;
-  document.getElementById('inspGroup').textContent = col === -1 ? `Extracted 5g (#${gIdx})` : `Group ${col}`;
-
-  document.getElementById('inspCirc').textContent = `${2 * info.per}π`;
-  document.getElementById('inspAngle').textContent = formatTheta(el.k_step, el.l_r);
-  document.getElementById('inspPrime').textContent = el.prime ? 'Yes (Prime)' : `No (${el.factors})`;
-
-  if (info.blk === '5g') {
-    document.getElementById('inspNote').textContent = 'The 5g subshell holds 2(2·4 + 1) = 18 electrons. In the 32-column layout, the 18-element 5g-block is extracted beneath Period 8.';
-  } else {
-    document.getElementById('inspNote').textContent = `Orbital subshell ${info.sub} has azimuthal quantum number ℓ = ${info.l} and capacity ${2 * (2 * info.l + 1)} electrons.`;
-  }
-
-  document.querySelectorAll('.cell').forEach(c => {
-    c.classList.toggle('selected', parseInt(c.dataset.z) === z);
+  document.querySelectorAll(".block-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.block === b);
   });
+  renderAll();
+}
+
+function getActiveElements() {
+  return ELEMENTS.filter(e => currentModel === "madelung" ? e.z <= 168 : e.z <= 172);
 }
 
 function renderGrid() {
-  const grid = document.getElementById('grid32');
-  const gRow = document.getElementById('gRow');
-  grid.innerHTML = '';
-  gRow.innerHTML = '';
+  const container = document.getElementById("grid-container");
+  const showUnknown = document.getElementById("toggle-unknown").checked;
+  const highlightPrimes = document.getElementById("toggle-primes").checked;
+  const active = getActiveElements();
+  const maxRow = currentModel === "madelung" ? 8 : 9;
 
-  const maxRow = currentModel === 'madelung' ? 8 : 9;
-  const activeEls = ELEMENTS.filter(e => currentModel === 'madelung' ? e.m !== null : e.p !== null);
-
-  // Header row
-  const corner = document.createElement('div');
-  corner.className = 'col-header';
-  corner.textContent = 'P\G';
-  grid.appendChild(corner);
-
-  for (let c = 1; c <= 32; c++) {
-    const ch = document.createElement('div');
-    ch.className = 'col-header';
-    ch.textContent = c;
-    grid.appendChild(ch);
-  }
+  let html = `<div class="pt-grid">`;
+  html += `<div class="col-hdr">P\\G</div>`;
+  for (let c = 1; c <= 32; c++) html += `<div class="col-hdr">${c}</div>`;
 
   for (let r = 1; r <= maxRow; r++) {
-    const rh = document.createElement('div');
-    rh.className = 'row-header';
-    rh.textContent = 'P' + r;
-    grid.appendChild(rh);
-
+    html += `<div class="row-hdr">P${r}</div>`;
     for (let c = 1; c <= 32; c++) {
       if (r === 8 && c === 3) {
-        const anchor = document.createElement('div');
-        anchor.className = 'cell g-anchor';
-        anchor.textContent = '5g *';
-        anchor.title = 'Click to jump to extracted 5g-block';
-        if (blockFilter !== 'all' && blockFilter !== '5g') anchor.classList.add('dimmed');
-        anchor.onclick = () => {
-          const firstG = currentModel === 'madelung' ? 121 : 125;
-          selectElement(firstG);
-          document.getElementById('gSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-        grid.appendChild(anchor);
+        const gDim = blockFilter !== "all" && blockFilter !== "g" ? "dimmed" : "";
+        html += `<div class="el-cell g-anchor ${gDim}" onclick="handle5gAnchorClick()" title="Jump to 5g-block">
+          <span class="el-z">${currentModel === "madelung" ? "121–138" : "125–142"}</span>
+          <span class="el-sym">5g *</span>
+          <span class="el-sub">18 el.</span>
+        </div>`;
         continue;
       }
-
-      const el = activeEls.find(e => {
-        const row = currentModel === 'madelung' ? e.m_row : e.p_row;
-        const col = currentModel === 'madelung' ? e.m_col : e.p_col;
-        return row === r && col === c;
+      const el = active.find(e => {
+        const info = e[currentModel];
+        return info && !info.extracted && info.row === r && info.col === c;
       });
-
       if (!el) {
-        grid.appendChild(document.createElement('div'));
+        html += `<div></div>`;
       } else {
-        grid.appendChild(makeCell(el));
+        const info = el[currentModel];
+        const dim = blockFilter !== "all" && blockFilter !== info.block ? "dimmed" : "";
+        const sel = el.z === selectedZ ? "selected" : "";
+        const unk = !el.known ? "unknown" : "";
+        const prm = highlightPrimes && el.prime ? "prime-hl" : "";
+        const symText = el.known || showUnknown ? el.sym : "?";
+        html += `<div class="el-cell blk-${info.block} ${dim} ${sel} ${unk} ${prm}" onclick="handleElementSelect(${el.z})" title="Z=${el.z} ${el.name} (${info.sub})">
+          <span class="el-z">${el.z}</span>
+          <span class="el-sym">${symText}</span>
+          <span class="el-sub">${info.sub}</span>
+        </div>`;
       }
     }
   }
+  html += `</div>`;
 
-  // Extracted 5g row
-  const gLabel = document.createElement('div');
-  gLabel.className = 'row-header';
-  gLabel.textContent = '5g*';
-  gRow.appendChild(gLabel);
-
-  const gEls = activeEls
-    .filter(e => (currentModel === 'madelung' ? e.m_col : e.p_col) === -1)
-    .sort((a, b) => a.z - b.z);
-
-  document.getElementById('gTitle').textContent = currentModel === 'madelung'
-    ? '* Extracted 5g-Block (Z = 121–138, 18 Elements, ℓ = 4)'
-    : '* Extracted 5g-Block (Z = 125–142, Relativistic Period 8, ℓ = 4)';
-
-  gEls.forEach(el => gRow.appendChild(makeCell(el)));
-}
-
-function makeCell(el) {
-  const info = currentModel === 'madelung' ? el.m : el.p;
-  const div = document.createElement('div');
-  div.className = `cell blk-${info.blk}`;
-  div.dataset.z = el.z;
-  if (!el.known) div.classList.add('unknown');
-  if (highlightPrimes && el.prime) div.classList.add('prime-ring');
-  if (blockFilter !== 'all' && blockFilter !== info.blk) div.classList.add('dimmed');
-  if (el.z === selectedZ) div.classList.add('selected');
-
-  const zSpan = document.createElement('span');
-  zSpan.className = 'z-num';
-  zSpan.textContent = el.z;
-
-  const sSpan = document.createElement('span');
-  sSpan.className = 'sym';
-  sSpan.textContent = (el.known || showUnknown) ? el.sym : '';
-
-  div.appendChild(zSpan);
-  div.appendChild(sSpan);
-  div.onclick = () => selectElement(el.z);
-  return div;
+  const gElements = active.filter(e => e[currentModel] && e[currentModel].extracted);
+  html += `<div class="extracted-box" id="extracted-5g-box">
+    <div class="extracted-title">* Extracted 5g-Block (18 Elements, ℓ = 4 — Z = ${gElements[0].z}–${gElements[gElements.length - 1].z})</div>
+    <div class="extracted-row">`;
+  gElements.forEach(el => {
+    const info = el[currentModel];
+    const dim = blockFilter !== "all" && blockFilter !== "g" ? "dimmed" : "";
+    const sel = el.z === selectedZ ? "selected" : "";
+    const prm = highlightPrimes && el.prime ? "prime-hl" : "";
+    const symText = showUnknown ? el.sym : "?";
+    html += `<div class="el-cell blk-g unknown ${dim} ${sel} ${prm}" onclick="handleElementSelect(${el.z})" title="Z=${el.z} ${el.name} (5g)">
+      <span class="el-z">${el.z}</span>
+      <span class="el-sym">${symText}</span>
+      <span class="el-sub">5g</span>
+    </div>`;
+  });
+  html += `</div></div>`;
+  container.innerHTML = html;
 }
 
 function renderPolar() {
-  const svg = document.getElementById('polarSvg');
-  svg.innerHTML = '';
-  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById("polar-svg");
+  const showUnknown = document.getElementById("toggle-unknown").checked;
+  const highlightPrimes = document.getElementById("toggle-primes").checked;
+  const active = getActiveElements();
+  const maxR = currentModel === "madelung" ? 8 : 9;
+  const stepR = 46;
 
-  const colors = { s: '#ef4444', p: '#10b981', d: '#3b82f6', f: '#f59e0b', '5g': '#a855f7' };
-  const maxR = 8;
-  const stepR = 45;
+  const colors = {
+    s: "#ef4444",
+    p: "#10b981",
+    d: "#3b82f6",
+    f: "#f59e0b",
+    g: "#a855f7"
+  };
 
-  // Noble gas closure axis line
-  const axis = document.createElementNS(ns, 'line');
-  axis.setAttribute('x1', 0); axis.setAttribute('y1', 0);
-  axis.setAttribute('x2', maxR * stepR + 25); axis.setAttribute('y2', 0);
-  axis.setAttribute('stroke', '#334155');
-  axis.setAttribute('stroke-dasharray', '4 4');
-  svg.appendChild(axis);
+  let out = `<defs>
+    <radialGradient id="coreGlow"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="0" cy="0" r="${maxR * stepR + 30}" fill="url(#coreGlow)"/>`;
 
   for (let r = 1; r <= maxR; r++) {
-    const circle = document.createElementNS(ns, 'circle');
-    circle.setAttribute('cx', 0);
-    circle.setAttribute('cy', 0);
-    circle.setAttribute('r', r * stepR);
-    circle.setAttribute('fill', 'none');
-    circle.setAttribute('stroke', '#1e293b');
-    circle.setAttribute('stroke-width', '1.5');
-    svg.appendChild(circle);
-
-    const lbl = document.createElementNS(ns, 'text');
-    lbl.setAttribute('x', 4);
-    lbl.setAttribute('y', -r * stepR + 12);
-    lbl.setAttribute('fill', '#64748b');
-    lbl.setAttribute('font-size', '10');
-    lbl.textContent = `${2 * r}π`;
-    svg.appendChild(lbl);
+    const rad = r * stepR;
+    out += `<circle cx="0" cy="0" r="${rad}" fill="none" stroke="#263147" stroke-dasharray="4 4" stroke-width="1"/>`;
+    out += `<text x="6" y="${-rad + 12}" fill="#64748b" font-size="10" font-weight="700">2π(${r})</text>`;
   }
 
-  const activeEls = ELEMENTS.filter(e => e.m !== null);
-  activeEls.forEach(el => {
-    const info = currentModel === 'madelung' ? el.m : (el.p || el.m);
-    const r = el.m_row * stepR;
-    const theta = (2 * Math.PI * el.k_step) / el.l_r;
-    const x = r * Math.cos(theta);
-    const y = -r * Math.sin(theta);
+  out += `<line x1="0" y1="0" x2="${maxR * stepR + 28}" y2="0" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>`;
+  out += `<text x="${maxR * stepR + 32}" y="4" fill="#7dd3fc" font-size="10" font-weight="700">θ = 2π (Closure)</text>`;
 
-    const dimmed = (blockFilter !== 'all' && blockFilter !== info.blk);
-    const g = document.createElementNS(ns, 'g');
-    g.style.cursor = 'pointer';
-    g.style.opacity = dimmed ? '0.18' : '1';
-    g.onclick = () => { selectElement(el.z); renderPolar(); };
+  active.forEach(el => {
+    const info = el[currentModel];
+    const theta = (2 * Math.PI * info.k) / info.len;
+    const rad = info.r * stepR;
+    const x = rad * Math.cos(theta);
+    const y = -rad * Math.sin(theta);
+    const dim = blockFilter !== "all" && blockFilter !== info.block ? "dimmed" : "";
+    const isSel = el.z === selectedZ;
+    const symText = el.known || showUnknown ? el.sym : el.z;
+    const rDot = isSel ? 13 : (info.r >= 6 ? 9.5 : 11);
 
-    const dot = document.createElementNS(ns, 'circle');
-    dot.setAttribute('cx', x);
-    dot.setAttribute('cy', y);
-    dot.setAttribute('r', el.z === selectedZ ? 9 : 6.5);
-    dot.setAttribute('fill', colors[info.blk]);
+    out += `<g class="polar-node ${dim}" onclick="handleElementSelect(${el.z})">`;
     if (highlightPrimes && el.prime) {
-      dot.setAttribute('stroke', '#fde047');
-      dot.setAttribute('stroke-width', '2.5');
-    } else if (el.z === selectedZ) {
-      dot.setAttribute('stroke', '#fff');
-      dot.setAttribute('stroke-width', '2');
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rDot + 3.5}" fill="none" stroke="#facc15" stroke-width="2"/>`;
     }
-    g.appendChild(dot);
-
-    if (el.l_r <= 18 || el.k_step % 2 === 1 || el.z === selectedZ) {
-      const txt = document.createElementNS(ns, 'text');
-      txt.setAttribute('x', x);
-      txt.setAttribute('y', y - 9);
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('fill', '#cbd5e1');
-      txt.setAttribute('font-size', '8.5');
-      txt.textContent = (el.known || showUnknown) ? el.sym : el.z;
-      g.appendChild(txt);
-    }
-
-    svg.appendChild(g);
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rDot}" fill="${colors[info.block]}" stroke="${isSel ? '#ffffff' : '#0b0f19'}" stroke-width="${isSel ? 2.5 : 1.2}"/>`;
+    out += `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${info.r >= 6 ? 7.5 : 8.5}" font-weight="700">${symText}</text>`;
+    out += `</g>`;
   });
+
+  svg.innerHTML = out;
 }
 
-function render() {
-  if (currentView === 'grid') renderGrid();
-  else renderPolar();
-  selectElement(selectedZ);
+function renderInspector() {
+  const el = ELEMENTS.find(e => e.z === selectedZ) || ELEMENTS[0];
+  const info = el[currentModel];
+  const showUnknown = document.getElementById("toggle-unknown").checked;
+  const g = gcd(2 * info.k, info.len);
+  const num = (2 * info.k) / g;
+  const den = info.len / g;
+  const thetaFrac = den === 1 ? `${num}π` : `${num === 1 ? "" : num}π / ${den}`;
+
+  const blockNames = {
+    s: "s-block (ℓ = 0)",
+    p: "p-block (ℓ = 1)",
+    d: "d-block (ℓ = 2)",
+    f: "f-block (ℓ = 3)",
+    g: "5g-block (ℓ = 4)"
+  };
+
+  document.getElementById("inspector").innerHTML = `
+    <div class="hero-tile blk-${info.block}">
+      <div class="hero-badge">
+        <span class="hz">${el.z}</span>
+        <span class="hsym">${el.known || showUnknown ? el.sym : "?"}</span>
+      </div>
+      <div class="hero-meta">
+        <h2>${el.known || showUnknown ? el.name : "Unknown Element (Z = " + el.z + ")"}</h2>
+        <span>${el.known ? "Confirmed IUPAC Element" : "Theoretical Superheavy Element"}</span>
+      </div>
+    </div>
+
+    <div class="spec-list">
+      <div class="spec-item"><label>Orbital Block</label><strong>${blockNames[info.block]}</strong></div>
+      <div class="spec-item"><label>Subshell</label><strong>${info.sub}</strong></div>
+      <div class="spec-item"><label>Period / Ring (R)</label><strong>Period ${info.r}</strong></div>
+      <div class="spec-item"><label>32-Col Group</label><strong>${info.extracted ? "Extracted 5g (#" + info.col + ")" : "Column " + info.col}</strong></div>
+      <div class="spec-item"><label>2πn Circumference</label><strong>${2 * info.r}π</strong></div>
+      <div class="spec-item"><label>Polar Angle (θ)</label><strong>${thetaFrac}</strong></div>
+      <div class="spec-item" style="grid-column: span 2;"><label>Prime Factorization</label><strong>${el.factors}</strong></div>
+    </div>
+
+    <div class="note-box">
+      ${info.block === "g"
+        ? "The 5g subshell holds 2(2·4 + 1) = 18 electrons. In the 32-column layout, the 18-element 5g-block is extracted beneath Period 8; click the purple 5g anchor cell in Period 8 or any 5g element to inspect it."
+        : `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.len} in Period ${info.r}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.r}π.`}
+    </div>
+  `;
 }
 
-render();
+function renderAll() {
+  renderGrid();
+  renderPolar();
+  renderInspector();
+}
+
+renderAll();
+window.addEventListener("load", fitViewport);
+window.addEventListener("resize", fitViewport);
 </script>
 </body>
 </html>
