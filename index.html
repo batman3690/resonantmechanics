@@ -151,6 +151,8 @@
     color: #ffffff;
   }
 
+  [hidden] { display: none !important; }
+
   .block-dot {
     width: 10px;
     height: 10px;
@@ -559,6 +561,13 @@
       <button id="btnToggleUnknown">Show Unknown (Z ≥ 119)</button>
       <button id="btnTogglePrimes">Highlight Primes</button>
     </div>
+
+    <div class="control-group">
+      <span class="control-label">Animate:</span>
+      <button id="btnAnimPlay" title="Unfold the spiral along the integer lattice (Z = 1, 2, 3, …)">▶ Animate Spiral</button>
+      <button id="btnAnimSpeed" title="Change animation speed">Speed 1×</button>
+      <button id="btnAnimClear" title="Stop and show the full spiral" hidden>✕ Clear</button>
+    </div>
   </div>
 
   <div class="workspace">
@@ -810,6 +819,17 @@ let state = {
   tx: 0,
   ty: 0
 };
+
+// Spiral-unfolding animation state (see "Spiral unfolding animation" below)
+const anim = {
+  active: false,    // animation view is on (path + progressive reveal)
+  playing: false,   // currently advancing
+  progress: 0,      // position along the integer lattice, in units of Z
+  speedIdx: 1,
+  last: 0
+};
+const ANIM_SPEEDS = [0.5, 1, 2, 4];
+const ANIM_BASE_RATE = 10; // lattice steps (Z) per second at 1x
 
 const viewport = document.getElementById("viewport");
 const transformLayer = document.getElementById("transformLayer");
@@ -1110,10 +1130,60 @@ function renderPolar() {
     g: "#a855f7"
   };
 
+  // Animation: trace the path through the integer lattice in Z order
+  let headPt = null;
+  if (anim.active && anim.progress > 0) {
+    const posOf = (zz) => {
+      const inf = getActiveInfo(ELEMENTS[zz - 1]);
+      const th = (2 * Math.PI * inf.k) / inf.L;
+      const rd = inf.period * stepR;
+      return { period: inf.period, theta: th, rad: rd, x: cx + rd * Math.cos(th), y: cy - rd * Math.sin(th) };
+    };
+    // Point at fraction t along the step from node a to node b:
+    // along the ring within a period, straight across when stepping to a new ring.
+    const segPoint = (a, b, t) => {
+      if (a.period === b.period && b.theta > a.theta) {
+        const th = a.theta + (b.theta - a.theta) * t;
+        return [cx + a.rad * Math.cos(th), cy - a.rad * Math.sin(th)];
+      }
+      return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
+    };
+
+    const pts = [];
+    const first = posOf(1);
+    pts.push([first.x, first.y]);
+    for (let i = 1; i < maxZ; i++) {
+      if (anim.progress <= i) break;
+      const e = Math.min(1, anim.progress - i);
+      const steps = Math.max(2, Math.ceil(12 * e));
+      const a = posOf(i);
+      const b = posOf(i + 1);
+      for (let j = 1; j <= steps; j++) {
+        pts.push(segPoint(a, b, (e * j) / steps));
+      }
+    }
+    headPt = pts[pts.length - 1];
+
+    const path = document.createElementNS(svgNS, "polyline");
+    path.setAttribute("points", pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#38bdf8");
+    path.setAttribute("stroke-width", "1.8");
+    path.setAttribute("stroke-opacity", "0.75");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-linecap", "round");
+    path.style.pointerEvents = "none";
+    svg.appendChild(path);
+  }
+
   for (let z = 1; z <= maxZ; z++) {
     const el = ELEMENTS[z - 1];
     const info = getActiveInfo(el);
     if (!info) continue;
+
+    // During animation, each node grows in as the path head reaches it
+    const appear = anim.active ? Math.max(0, Math.min(1, anim.progress - (z - 1))) : 1;
+    if (appear <= 0) continue;
 
     const theta = (2 * Math.PI * info.k) / info.L;
     const rad = info.period * stepR;
@@ -1123,12 +1193,12 @@ function renderPolar() {
     const dimmed = state.blockFilter !== "all" && info.block !== state.blockFilter;
     const g = document.createElementNS(svgNS, "g");
     g.style.cursor = "pointer";
-    g.style.opacity = dimmed ? "0.18" : "1";
+    g.style.opacity = String((dimmed ? 0.18 : 1) * appear);
 
     const node = document.createElementNS(svgNS, "circle");
     node.setAttribute("cx", x);
     node.setAttribute("cy", y);
-    node.setAttribute("r", el.z === state.selectedZ ? 12 : 9.5);
+    node.setAttribute("r", (el.z === state.selectedZ ? 12 : 9.5) * (0.5 + 0.5 * appear));
     node.setAttribute("fill", blockColors[info.block]);
     node.setAttribute("stroke", el.z === state.selectedZ ? "#ffffff" : (state.highlightPrimes && el.prime ? "#facc15" : "#0b0f19"));
     node.setAttribute("stroke-width", el.z === state.selectedZ || (state.highlightPrimes && el.prime) ? "2.2" : "1.2");
@@ -1151,6 +1221,40 @@ function renderPolar() {
     });
 
     svg.appendChild(g);
+  }
+
+  if (anim.active) {
+    if (headPt) {
+      const halo = document.createElementNS(svgNS, "circle");
+      halo.setAttribute("cx", headPt[0]);
+      halo.setAttribute("cy", headPt[1]);
+      halo.setAttribute("r", 10);
+      halo.setAttribute("fill", "none");
+      halo.setAttribute("stroke", "#38bdf8");
+      halo.setAttribute("stroke-opacity", "0.55");
+      halo.setAttribute("stroke-width", "2");
+      halo.style.pointerEvents = "none";
+      svg.appendChild(halo);
+
+      const dot = document.createElementNS(svgNS, "circle");
+      dot.setAttribute("cx", headPt[0]);
+      dot.setAttribute("cy", headPt[1]);
+      dot.setAttribute("r", 3.5);
+      dot.setAttribute("fill", "#ffffff");
+      dot.style.pointerEvents = "none";
+      svg.appendChild(dot);
+    }
+
+    const readout = document.createElementNS(svgNS, "text");
+    readout.setAttribute("x", cx);
+    readout.setAttribute("y", cy + 4);
+    readout.setAttribute("text-anchor", "middle");
+    readout.setAttribute("fill", "#7dd3fc");
+    readout.setAttribute("font-size", "12");
+    readout.setAttribute("font-weight", "700");
+    readout.style.pointerEvents = "none";
+    readout.textContent = "Z = " + Math.min(maxZ, Math.max(1, Math.ceil(anim.progress)));
+    svg.appendChild(readout);
   }
 
   transformLayer.innerHTML = "";
@@ -1300,6 +1404,7 @@ function jumpToSection(target) {
 
 // Button Bindings
 document.getElementById("btnViewGrid").addEventListener("click", (e) => {
+  pauseAnim();
   state.view = "grid";
   e.target.classList.add("active");
   document.getElementById("btnViewPolar").classList.remove("active");
@@ -1318,6 +1423,7 @@ document.getElementById("btnViewPolar").addEventListener("click", (e) => {
 document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
   state.model = "madelung";
   if (state.selectedZ > 168) state.selectedZ = 168;
+  updateAnimUi();
   e.target.classList.add("active");
   document.getElementById("btnModelPyykko").classList.remove("active");
   render();
@@ -1326,6 +1432,7 @@ document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
 
 document.getElementById("btnModelPyykko").addEventListener("click", (e) => {
   state.model = "pyykko";
+  updateAnimUi();
   e.target.classList.add("active");
   document.getElementById("btnModelMadelung").classList.remove("active");
   render();
@@ -1379,6 +1486,80 @@ window.addEventListener("resize", () => {
   if (w === lastViewportWidth) return;
   lastViewportWidth = w;
   fitToViewport();
+});
+
+// ===== Spiral unfolding animation =====
+const btnAnimPlay = document.getElementById("btnAnimPlay");
+const btnAnimSpeed = document.getElementById("btnAnimSpeed");
+const btnAnimClear = document.getElementById("btnAnimClear");
+
+function animMaxZ() {
+  return state.model === "madelung" ? 168 : 172;
+}
+
+function updateAnimUi() {
+  anim.progress = Math.min(anim.progress, animMaxZ());
+  const done = anim.active && !anim.playing && anim.progress >= animMaxZ();
+  let label = "▶ Animate Spiral";
+  if (anim.playing) label = "⏸ Pause";
+  else if (done) label = "↻ Replay";
+  else if (anim.active) label = "▶ Resume";
+  btnAnimPlay.textContent = label;
+  btnAnimPlay.classList.toggle("active", anim.playing);
+  btnAnimClear.hidden = !anim.active;
+  btnAnimSpeed.textContent = "Speed " + ANIM_SPEEDS[anim.speedIdx] + "×";
+}
+
+function pauseAnim() {
+  anim.playing = false;
+  updateAnimUi();
+}
+
+function animFrame(ts) {
+  if (!anim.playing) return;
+  const maxZ = animMaxZ();
+  const dt = Math.min(0.1, (ts - anim.last) / 1000);
+  anim.last = ts;
+  anim.progress = Math.min(maxZ, anim.progress + dt * ANIM_BASE_RATE * ANIM_SPEEDS[anim.speedIdx]);
+  state.selectedZ = Math.max(1, Math.min(maxZ, Math.ceil(anim.progress)));
+  if (anim.progress >= maxZ) anim.playing = false;
+  render();
+  updateAnimUi();
+  if (anim.playing) requestAnimationFrame(animFrame);
+}
+
+function showPolarView() {
+  if (state.view === "polar") return;
+  state.view = "polar";
+  document.getElementById("btnViewPolar").classList.add("active");
+  document.getElementById("btnViewGrid").classList.remove("active");
+  render();
+  fitToViewport();
+}
+
+btnAnimPlay.addEventListener("click", () => {
+  if (anim.playing) { pauseAnim(); return; }
+  if (!anim.active || anim.progress >= animMaxZ()) anim.progress = 0;
+  anim.active = true;
+  anim.playing = true;
+  showPolarView();
+  render();
+  updateAnimUi();
+  anim.last = performance.now();
+  requestAnimationFrame(animFrame);
+});
+
+btnAnimSpeed.addEventListener("click", () => {
+  anim.speedIdx = (anim.speedIdx + 1) % ANIM_SPEEDS.length;
+  updateAnimUi();
+});
+
+btnAnimClear.addEventListener("click", () => {
+  anim.active = false;
+  anim.playing = false;
+  anim.progress = 0;
+  updateAnimUi();
+  render();
 });
 
 // Initial render
