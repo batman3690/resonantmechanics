@@ -1209,9 +1209,19 @@ function updateInspector() {
   document.getElementById("inspQN").textContent = `n = ${nQ}, ℓ = ${L}`;
   document.getElementById("inspThetaPi").textContent = thetaFrac;
   document.getElementById("inspFactors").textContent = factorize(el.z);
+  // Electron capacity of the element's subshell
+  let electronText;
+  const jMatch = info.subshell.match(/^(\d)([spdfg])(\d)\/(\d)$/);
+  if (jMatch) {
+    const j2 = parseInt(jMatch[3], 10); // numerator of j = j2/2
+    electronText = `The ${info.subshell} relativistic sub-level (j = ${jMatch[3]}/${jMatch[4]}) holds 2j + 1 = ${j2 + 1} electrons.`;
+  } else {
+    electronText = `The ${info.subshell} subshell holds 2(2·${L} + 1) = ${2 * (2 * L + 1)} electrons.`;
+  }
+  const mappedText = `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.L} in Period ${info.period}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.period}π.`;
   document.getElementById("inspNote").textContent = info.is5g
-    ? "The 5g subshell holds 2(2·4 + 1) = 18 electrons. In the 32-column layout, the 18-element 5g-block is extracted beneath Period 8; click the purple 5g anchor cell in Period 8 or any 5g element to inspect it."
-    : `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.L} in Period ${info.period}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.period}π.`;
+    ? electronText
+    : `${electronText} ${mappedText}`;
 
   document.getElementById("inspPrime").textContent = el.z === 1
     ? "Unit (Empty Product)"
