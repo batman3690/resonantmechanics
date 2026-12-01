@@ -489,6 +489,18 @@
     color: #f1f5f9;
   }
 
+  .spec-item.wide { grid-column: span 2; }
+
+  .note-box {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: #0f1624;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
   .nav-arrows {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -598,22 +610,40 @@
           <span class="v" id="inspSubshell">1s (s-block)</span>
         </div>
         <div class="spec-item">
-          <span class="k">2πn Circumference</span>
-          <span class="v" id="inspCirc">2π</span>
+          <span class="k">Orbital Block</span>
+          <span class="v" id="inspBlock">s-block (ℓ = 0)</span>
         </div>
         <div class="spec-item">
-          <span class="k">Polar Angle (θ)</span>
-          <span class="v" id="inspTheta">π rad (180°)</span>
+          <span class="k">Quantum Numbers</span>
+          <span class="v" id="inspQN">n = 1, ℓ = 0</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">2πn Circumference</span>
+          <span class="v" id="inspCirc">2π</span>
         </div>
         <div class="spec-item">
           <span class="k">32-Col Coordinate</span>
           <span class="v" id="inspCoord">Row 1, Col 1</span>
         </div>
         <div class="spec-item">
+          <span class="k">Polar Angle (θ)</span>
+          <span class="v" id="inspTheta">π rad (180°)</span>
+        </div>
+        <div class="spec-item">
+          <span class="k">Polar Angle (π form)</span>
+          <span class="v" id="inspThetaPi">π</span>
+        </div>
+        <div class="spec-item">
           <span class="k">Prime Status</span>
           <span class="v" id="inspPrime">Unit (Empty Product)</span>
         </div>
+        <div class="spec-item">
+          <span class="k">Prime Factorization</span>
+          <span class="v" id="inspFactors">Empty product (0 primes)</span>
+        </div>
       </div>
+
+      <div class="note-box" id="inspNote"></div>
 
       <div class="nav-arrows">
         <button id="btnPrevZ">← Prev Z</button>
@@ -680,6 +710,29 @@ function isPrime(n) {
   }
   return true;
 }
+
+function factorize(n) {
+  if (n === 1) return "Empty product (0 primes)";
+  if (isPrime(n)) return "Prime";
+  const parts = [];
+  let x = n;
+  for (let d = 2; d * d <= x; d++) {
+    while (x % d === 0) { parts.push(d); x /= d; }
+  }
+  if (x > 1) parts.push(x);
+  return "No (" + parts.join(" × ") + ")";
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+const BLOCK_L = { s: 0, p: 1, d: 2, f: 3, g: 4 };
+const BLOCK_NAMES = {
+  s: "s-block (ℓ = 0)",
+  p: "p-block (ℓ = 1)",
+  d: "d-block (ℓ = 2)",
+  f: "f-block (ℓ = 3)",
+  g: "5g-block (ℓ = 4)"
+};
 
 // Build complete element dataset (Z = 1..172)
 const ELEMENTS = [];
@@ -1144,17 +1197,74 @@ function updateInspector() {
     ? `5g Row, Slot ${info.col}`
     : `Row ${info.period}, Col ${info.col}`;
 
+  // Advanced fields (n, ℓ, π-form angle, factorization, note)
+  const L = BLOCK_L[info.block];
+  const nQ = parseInt(info.subshell, 10);
+  const g = gcd(2 * info.k, info.L);
+  const num = (2 * info.k) / g;
+  const den = info.L / g;
+  const thetaFrac = den === 1 ? `${num}π` : `${num === 1 ? "" : num}π / ${den}`;
+
+  document.getElementById("inspBlock").textContent = BLOCK_NAMES[info.block];
+  document.getElementById("inspQN").textContent = `n = ${nQ}, ℓ = ${L}`;
+  document.getElementById("inspThetaPi").textContent = thetaFrac;
+  document.getElementById("inspFactors").textContent = factorize(el.z);
+  document.getElementById("inspNote").textContent = info.is5g
+    ? "The 5g subshell holds 2(2·4 + 1) = 18 electrons. In the 32-column layout, the 18-element 5g-block is extracted beneath Period 8; click the purple 5g anchor cell in Period 8 or any 5g element to inspect it."
+    : `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.L} in Period ${info.period}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.period}π.`;
+
   document.getElementById("inspPrime").textContent = el.z === 1
     ? "Unit (Empty Product)"
     : (el.prime ? "Prime Atomic Number" : "Composite Integer");
 }
 
+// Polar-spiral jump: frame the nodes of the requested block on the outer rings
+const POLAR_JUMP_BLOCK = {
+  "s-left": "s",
+  "f-center": "f",
+  "d-block": "d",
+  "p-right": "p",
+  "5g-row": "g"
+};
+
+function jumpToPolarSection(target) {
+  const block = POLAR_JUMP_BLOCK[target];
+  if (!block) return;
+  const maxZ = state.model === "madelung" ? 168 : 172;
+  const cx = 470, cy = 470, stepR = 48; // must match renderPolar()
+
+  const nodes = [];
+  for (let z = 1; z <= maxZ; z++) {
+    const info = getActiveInfo(ELEMENTS[z - 1]);
+    if (!info || info.block !== block) continue;
+    const theta = (2 * Math.PI * info.k) / info.L;
+    const rad = info.period * stepR;
+    nodes.push({ period: info.period, x: cx + rad * Math.cos(theta), y: cy - rad * Math.sin(theta) });
+  }
+  if (!nodes.length) return;
+
+  // Focus on the two outermost rings that contain this block
+  const topPeriod = Math.max(...nodes.map(n => n.period));
+  const focus = nodes.filter(n => n.period >= topPeriod - 1);
+
+  const minX = Math.min(...focus.map(n => n.x)) - 30;
+  const maxX = Math.max(...focus.map(n => n.x)) + 30;
+  const minY = Math.min(...focus.map(n => n.y)) - 30;
+  const maxY = Math.max(...focus.map(n => n.y)) + 30;
+
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const s = Math.max(0.6, Math.min(2.6, Math.min(vw / (maxX - minX), vh / (maxY - minY))));
+  state.scale = s;
+  state.tx = vw / 2 - ((minX + maxX) / 2) * s;
+  state.ty = vh / 2 - ((minY + maxY) / 2) * s;
+  applyTransform();
+}
+
 function jumpToSection(target) {
-  if (state.view !== "grid") {
-    state.view = "grid";
-    document.getElementById("btnViewGrid").classList.add("active");
-    document.getElementById("btnViewPolar").classList.remove("active");
-    render();
+  if (state.view === "polar") {
+    jumpToPolarSection(target);
+    return;
   }
   const vw = viewport.clientWidth;
   const vh = viewport.clientHeight;
