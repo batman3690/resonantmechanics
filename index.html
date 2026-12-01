@@ -783,14 +783,17 @@ function getMadelungInfo(z) {
 function getPyykkoInfo(z) {
   if (z <= 118) return getMadelungInfo(z);
   // Pyykko relativistic Period 8 & 9 ordering (Z = 119..172)
-  if (z <= 120) return { period: 8, k: z - 118, L: 54, block: "s", subshell: "8s", col: z - 118, is5g: false };
-  if (z <= 122) return { period: 8, k: z - 118, L: 54, block: "p", subshell: "8p1/2", col: z - 94, is5g: false };
-  if (z <= 124) return { period: 8, k: z - 118, L: 54, block: "f", subshell: "6f", col: z - 120, is5g: false };
-  if (z <= 142) return { period: 8, k: z - 118, L: 54, block: "g", subshell: "5g", col: z - 124, is5g: true };
-  if (z <= 156) return { period: 8, k: z - 118, L: 54, block: "f", subshell: "6f", col: z - 140, is5g: false };
-  if (z <= 166) return { period: 8, k: z - 118, L: 54, block: "d", subshell: "7d", col: z - 140, is5g: false };
-  if (z <= 168) return { period: 9, k: z - 166, L: 6,  block: "s", subshell: "9s", col: z - 166, is5g: false };
-  return { period: 9, k: z - 166, L: 6, block: "p", subshell: "8p3/2", col: z - 140, is5g: false };
+  // Period 8 ring holds 50 slots: Z = 119..166 (k = 1..48) plus 8p3/2 at Z = 171..172 (k = 49..50).
+  // Period 9 ring holds 4 slots: 9s (Z = 167..168) and 9p1/2 (Z = 169..170).
+  if (z <= 120) return { period: 8, k: z - 118, L: 50, block: "s", subshell: "8s", col: z - 118, is5g: false };
+  if (z <= 122) return { period: 8, k: z - 118, L: 50, block: "p", subshell: "8p1/2", col: z - 94, is5g: false };
+  if (z <= 124) return { period: 8, k: z - 118, L: 50, block: "f", subshell: "6f", col: z - 120, is5g: false };
+  if (z <= 142) return { period: 8, k: z - 118, L: 50, block: "g", subshell: "5g", col: z - 124, is5g: true };
+  if (z <= 156) return { period: 8, k: z - 118, L: 50, block: "f", subshell: "6f", col: z - 140, is5g: false };
+  if (z <= 166) return { period: 8, k: z - 118, L: 50, block: "d", subshell: "7d", col: z - 140, is5g: false };
+  if (z <= 168) return { period: 9, k: z - 166, L: 4,  block: "s", subshell: "9s", col: z - 166, is5g: false };
+  if (z <= 170) return { period: 9, k: z - 166, L: 4,  block: "p", subshell: "9p1/2", col: z - 140, is5g: false };
+  return { period: 8, k: z - 122, L: 50, block: "p", subshell: "8p3/2", col: z - 140, is5g: false };
 }
 
 for (let z = 1; z <= 172; z++) {
@@ -1140,13 +1143,18 @@ function renderPolar() {
       return { period: inf.period, theta: th, rad: rd, x: cx + rd * Math.cos(th), y: cy - rd * Math.sin(th) };
     };
     // Point at fraction t along the step from node a to node b:
-    // along the ring within a period, straight across when stepping to a new ring.
+    // along the ring within a period, spiralling outward/inward when stepping to a new ring.
     const segPoint = (a, b, t) => {
       if (a.period === b.period && b.theta > a.theta) {
         const th = a.theta + (b.theta - a.theta) * t;
         return [cx + a.rad * Math.cos(th), cy - a.rad * Math.sin(th)];
       }
-      return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t];
+      // Ring change: spiral smoothly (shortest angular step, radius blended)
+      let dTheta = b.theta - a.theta;
+      dTheta = ((((dTheta + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      const th = a.theta + dTheta * t;
+      const rd = a.rad + (b.rad - a.rad) * t;
+      return [cx + rd * Math.cos(th), cy - rd * Math.sin(th)];
     };
 
     const pts = [];
