@@ -113,6 +113,10 @@
     gap: 6px;
   }
 
+  .control-group.full-row {
+    flex-basis: 100%;
+  }
+
   .control-label {
     font-size: 0.74rem;
     text-transform: uppercase;
@@ -419,6 +423,27 @@
     font-size: 0.76rem;
     background: #172033;
   }
+  @media (max-width: 640px) {
+    .quick-nav {
+      flex-wrap: nowrap;
+      gap: 2px;
+      padding: 6px 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .quick-nav .control-label {
+      font-size: 0.62rem;
+      margin-right: 0;
+    }
+    .quick-nav button {
+      min-height: 28px;
+      padding: 3px 5px;
+      font-size: 0.66rem;
+    }
+  }
 
   /* Inspector Panel */
   .inspector-card {
@@ -547,19 +572,20 @@
       <button id="btnModelPyykko">Pyykkö Relativistic (1–172)</button>
     </div>
 
-    <div class="control-group">
+    <div class="control-group full-row">
       <span class="control-label">Filter:</span>
+      <button id="btnToggleUnknown">Show Unknown (Z ≥ 119)</button>
+      <button id="btnTogglePrimes">Highlight Primes</button>
+    </div>
+
+    <div class="control-group full-row">
+      <span class="control-label">Block:</span>
       <button class="filter-btn active" data-block="all">All</button>
       <button class="filter-btn" data-block="s"><span class="block-dot" style="background:var(--s-color)"></span>s</button>
       <button class="filter-btn" data-block="p"><span class="block-dot" style="background:var(--p-color)"></span>p</button>
       <button class="filter-btn" data-block="d"><span class="block-dot" style="background:var(--d-color)"></span>d</button>
       <button class="filter-btn" data-block="f"><span class="block-dot" style="background:var(--f-color)"></span>f</button>
       <button class="filter-btn" data-block="g"><span class="block-dot" style="background:var(--g-color)"></span>5g</button>
-    </div>
-
-    <div class="control-group">
-      <button id="btnToggleUnknown">Show Unknown (Z ≥ 119)</button>
-      <button id="btnTogglePrimes">Highlight Primes</button>
     </div>
 
     <div class="control-group">
