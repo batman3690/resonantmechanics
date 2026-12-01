@@ -144,6 +144,25 @@
     margin-right: 2px;
   }
 
+  /* Above phone width the bar is a grid: every group has the same label width and
+     groups in the same column start their buttons at the same x, whatever the label text. */
+  @media (min-width: 641px) {
+    .controls-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      --label-w: 64px;
+    }
+    .controls-bar .control-label {
+      flex: 0 0 var(--label-w);
+    }
+  }
+  @media (min-width: 860px) {
+    .controls-bar { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
+  }
+  @media (min-width: 1200px) {
+    .controls-bar { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+  }
+
   /* Wide screens: groups flow across the bar and wrap as whole units (1-2 rows).
      Narrow screens: one group per row, with a fixed label column so the
      buttons line up, including buttons that wrap onto a second line. */
@@ -567,6 +586,61 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+
+  /* Wide screens: the info panel matches the height of the main view box
+     and its contents scale to fit (taller view = roomier tiles, shorter = tighter). */
+  @media (min-width: 1025px) {
+    .workspace {
+      align-items: stretch;
+    }
+    .inspector-card {
+      container-type: size; /* height comes from the grid row (the main view box) */
+      min-height: 0;
+      overflow: hidden;
+      padding: clamp(10px, 1.7vh, 16px);
+      gap: clamp(7px, 1.3vh, 12px);
+    }
+    .spec-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      grid-auto-rows: 1fr;
+    }
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+    .nav-arrows {
+      margin-top: auto;
+    }
+
+    @container (max-height: 680px) {
+      .inspector-header { padding-bottom: 8px; gap: 10px; }
+      .inspector-tile { width: 56px; height: 56px; }
+      .inspector-tile .big-sym { font-size: 1.3rem; }
+      .spec-list { gap: 6px; }
+      .spec-item { padding: 6px 9px; }
+      .spec-item .k { font-size: 0.64rem; }
+      .spec-item .v { font-size: 0.84rem; }
+      .note-box { font-size: 0.74rem; line-height: 1.35; padding: 8px 10px; }
+    }
+
+    @container (max-height: 600px) {
+      .inspector-header { padding-bottom: 6px; }
+      .inspector-tile { width: 48px; height: 48px; }
+      .inspector-tile .big-z { font-size: 0.65rem; }
+      .inspector-tile .big-sym { font-size: 1.15rem; }
+      .inspector-title h2 { font-size: 1rem; }
+      .inspector-title span { font-size: 0.72rem; }
+      .spec-list { gap: 5px; }
+      .spec-item { padding: 4px 8px; }
+      .spec-item .k { font-size: 0.58rem; }
+      .spec-item .v { font-size: 0.76rem; line-height: 1.2; }
+      .note-box { font-size: 0.68rem; line-height: 1.3; padding: 6px 9px; }
+      .nav-arrows button { min-height: 26px; }
+    }
   }
 
   footer {
