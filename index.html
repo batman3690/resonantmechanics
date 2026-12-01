@@ -1370,7 +1370,14 @@ document.querySelectorAll("#quickNav button").forEach(btn => {
 document.getElementById("btnPrevZ").addEventListener("click", () => selectElement(state.selectedZ - 1));
 document.getElementById("btnNextZ").addEventListener("click", () => selectElement(state.selectedZ + 1));
 
+// Mobile browsers fire "resize" when the address bar shows/hides while the page
+// scrolls (height-only change). Only re-fit when the viewport WIDTH changes
+// (e.g. rotation), so the user's zoom/pan is not reset by page scrolling.
+let lastViewportWidth = viewport.clientWidth;
 window.addEventListener("resize", () => {
+  const w = viewport.clientWidth;
+  if (w === lastViewportWidth) return;
+  lastViewportWidth = w;
   fitToViewport();
 });
 
