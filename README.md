@@ -1,3 +1,2 @@
-# resonantmechanics
-Resonant Mechanics 
+# Resonant Mechanics 
 https://zenodo.org/records/21976120
