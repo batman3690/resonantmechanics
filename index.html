@@ -18,6 +18,7 @@
     --f-color: #f59e0b;
     --g-color: #a855f7;
     --prime-ring: #facc15;
+    --unknown-ring: #f472b6;
   }
 
   * {
@@ -52,17 +53,22 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 12px;
-    padding: 14px 16px;
-    display: flex;
-    flex-wrap: wrap;
+    padding: clamp(10px, 2.2vw, 16px) clamp(12px, 2.6vw, 18px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    gap: clamp(8px, 2vw, 14px);
+  }
+
+  .title-block {
+    min-width: 0;
   }
 
   .title-block h1 {
     margin: 0;
-    font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+    font-size: clamp(1rem, 0.6rem + 1.4vw, 1.55rem);
+    line-height: 1.2;
+    text-wrap: balance;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: #f8fafc;
@@ -70,7 +76,9 @@
 
   .title-block p {
     margin: 3px 0 0;
-    font-size: 0.85rem;
+    font-size: clamp(0.7rem, 0.6rem + 0.5vw, 0.85rem);
+    line-height: 1.35;
+    text-wrap: balance;
     color: var(--muted);
   }
 
@@ -78,20 +86,32 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    border-radius: 8px;
+    justify-content: center;
+    padding: clamp(4px, 0.9vw, 6px) clamp(9px, 1.6vw, 11px);
+    border-radius: 7px;
     background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.35);
     color: #7dd3fc;
     text-decoration: none;
-    font-size: 0.82rem;
+    font-size: clamp(0.74rem, 0.68rem + 0.3vw, 0.82rem);
     font-weight: 600;
-    min-height: 40px;
+    white-space: nowrap;
+    min-height: clamp(28px, 4.2vw, 32px);
     transition: background 0.15s ease;
   }
 
   .zenodo-badge:hover {
     background: rgba(56, 189, 248, 0.22);
+  }
+
+  /* Narrow screens: stack the link under the title, full width and centred */
+  @media (max-width: 760px) {
+    header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .zenodo-badge {
+      width: 100%;
+    }
   }
 
   /* Controls Bar - Mobile Friendly Horizontal Scroll or Wrap */
@@ -103,22 +123,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    row-gap: clamp(6px, 1.4vw, 10px);
+    column-gap: clamp(12px, 2vw, 24px);
   }
 
   .control-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-  }
-
-  .control-group.full-row {
-    flex-basis: 100%;
+    flex: 0 1 auto;
+    gap: clamp(4px, 1vw, 6px);
   }
 
   .control-label {
-    font-size: 0.74rem;
+    font-size: clamp(0.6rem, 0.55rem + 0.3vw, 0.7rem);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--muted);
@@ -126,16 +144,37 @@
     margin-right: 2px;
   }
 
+  /* Wide screens: groups flow across the bar and wrap as whole units (1-2 rows).
+     Narrow screens: one group per row, with a fixed label column so the
+     buttons line up, including buttons that wrap onto a second line. */
+  @media (max-width: 640px) {
+    .controls-bar .control-group {
+      --label-w: clamp(52px, 12vw, 66px);
+      --btn-h: clamp(28px, 4.2vw, 32px);
+      flex-basis: 100%;
+      position: relative;
+      padding-left: calc(var(--label-w) + clamp(4px, 1vw, 6px));
+      min-height: var(--btn-h);
+    }
+    .controls-bar .control-label {
+      position: absolute;
+      left: 0;
+      top: calc(var(--btn-h) / 2);
+      transform: translateY(-50%);
+      margin: 0;
+    }
+  }
+
   button, .pill-btn {
     background: #1e293b;
     color: var(--text);
     border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.83rem;
+    border-radius: 7px;
+    padding: clamp(4px, 0.9vw, 6px) clamp(8px, 1.6vw, 11px);
+    font-size: clamp(0.68rem, 0.62rem + 0.35vw, 0.76rem);
     font-weight: 600;
     cursor: pointer;
-    min-height: 40px;
+    min-height: clamp(28px, 4.2vw, 32px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -209,7 +248,7 @@
 
   .zoom-controls button {
     min-width: 40px;
-    padding: 6px 10px;
+    padding: 4px 9px;
   }
 
   .zoom-readout {
@@ -254,21 +293,9 @@
       padding: 8px 10px;
       gap: 8px;
     }
-    .control-group {
-      width: 100%;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .control-group::-webkit-scrollbar {
-      display: none;
-    }
     button {
       white-space: nowrap;
       flex-shrink: 0;
-      padding: 7px 10px;
-      font-size: 0.8rem;
     }
   }
 
@@ -335,6 +362,14 @@
 
   .el-cell.prime-highlight {
     box-shadow: inset 0 0 0 2px var(--prime-ring);
+  }
+
+  .el-cell.unknown-highlight {
+    box-shadow: inset 0 0 0 2px var(--unknown-ring);
+  }
+
+  .el-cell.prime-highlight.unknown-highlight {
+    box-shadow: inset 0 0 0 2px var(--prime-ring), inset 0 0 0 4px var(--unknown-ring);
   }
 
   .el-z {
@@ -418,9 +453,9 @@
   }
 
   .quick-nav button {
-    min-height: 34px;
-    padding: 4px 10px;
-    font-size: 0.76rem;
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: 0.72rem;
     background: #172033;
   }
   @media (max-width: 640px) {
@@ -572,13 +607,13 @@
       <button id="btnModelPyykko">Pyykkö Relativistic (1–172)</button>
     </div>
 
-    <div class="control-group full-row">
+    <div class="control-group">
       <span class="control-label">Filter:</span>
-      <button id="btnToggleUnknown">Show Unknown (Z ≥ 119)</button>
+      <button id="btnToggleUnknown">Highlight Unknown</button>
       <button id="btnTogglePrimes">Highlight Primes</button>
     </div>
 
-    <div class="control-group full-row">
+    <div class="control-group">
       <span class="control-label">Block:</span>
       <button class="filter-btn active" data-block="all">All</button>
       <button class="filter-btn" data-block="s"><span class="block-dot" style="background:var(--s-color)"></span>s</button>
@@ -841,7 +876,7 @@ let state = {
   view: "grid",       // "grid" | "polar"
   model: "madelung",  // "madelung" | "pyykko"
   blockFilter: "all",
-  showUnknown: false,
+  highlightUnknown: false,
   highlightPrimes: false,
   selectedZ: 1,
   scale: 1,
@@ -1087,11 +1122,12 @@ function createCell(el) {
   if (!el.known) cell.classList.add("unknown");
   if (el.z === state.selectedZ) cell.classList.add("selected");
   if (state.highlightPrimes && el.prime) cell.classList.add("prime-highlight");
+  if (state.highlightUnknown && !el.known) cell.classList.add("unknown-highlight");
   if (state.blockFilter !== "all" && info.block !== state.blockFilter) {
     cell.classList.add("dimmed");
   }
 
-  const showLabel = el.known || state.showUnknown;
+  const showLabel = el.known;
   cell.innerHTML = `
     <span class="el-z">${el.z}</span>
     <span class="el-sym">${showLabel ? el.sym : "?"}</span>
@@ -1234,9 +1270,22 @@ function renderPolar() {
     node.setAttribute("cy", y);
     node.setAttribute("r", (el.z === state.selectedZ ? 12 : 9.5) * (0.5 + 0.5 * appear));
     node.setAttribute("fill", blockColors[info.block]);
-    node.setAttribute("stroke", el.z === state.selectedZ ? "#ffffff" : (state.highlightPrimes && el.prime ? "#facc15" : "#0b0f19"));
-    node.setAttribute("stroke-width", el.z === state.selectedZ || (state.highlightPrimes && el.prime) ? "2.2" : "1.2");
+    const primeHl = state.highlightPrimes && el.prime;
+    const unknownHl = state.highlightUnknown && !el.known;
+    node.setAttribute("stroke", el.z === state.selectedZ ? "#ffffff" : (primeHl ? "#facc15" : (unknownHl ? "#f472b6" : "#0b0f19")));
+    node.setAttribute("stroke-width", el.z === state.selectedZ || primeHl || unknownHl ? "2.2" : "1.2");
     g.appendChild(node);
+    if (primeHl && unknownHl) {
+      // both highlights on one node: add the unknown ring outside the prime ring
+      const outer = document.createElementNS(svgNS, "circle");
+      outer.setAttribute("cx", x);
+      outer.setAttribute("cy", y);
+      outer.setAttribute("r", (el.z === state.selectedZ ? 12 : 9.5) * (0.5 + 0.5 * appear) + 3);
+      outer.setAttribute("fill", "none");
+      outer.setAttribute("stroke", "#f472b6");
+      outer.setAttribute("stroke-width", "1.6");
+      g.appendChild(outer);
+    }
 
     const txt = document.createElementNS(svgNS, "text");
     txt.setAttribute("x", x);
@@ -1245,7 +1294,7 @@ function renderPolar() {
     txt.setAttribute("fill", "#ffffff");
     txt.setAttribute("font-size", "7.5");
     txt.setAttribute("font-weight", "700");
-    const showLabel = el.known || state.showUnknown;
+    const showLabel = el.known;
     txt.textContent = showLabel ? el.sym : el.z;
     g.appendChild(txt);
 
@@ -1315,7 +1364,7 @@ function updateInspector() {
   const info = getActiveInfo(el);
   if (!el || !info) return;
 
-  const showLabel = el.known || state.showUnknown;
+  const showLabel = el.known;
   const tile = document.getElementById("inspTile");
   tile.className = `inspector-tile block-${info.block}`;
   document.getElementById("inspZ").textContent = el.z;
@@ -1483,8 +1532,8 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 });
 
 document.getElementById("btnToggleUnknown").addEventListener("click", (e) => {
-  state.showUnknown = !state.showUnknown;
-  e.target.classList.toggle("active", state.showUnknown);
+  state.highlightUnknown = !state.highlightUnknown;
+  e.target.classList.toggle("active", state.highlightUnknown);
   render();
 });
 
