@@ -544,7 +544,7 @@
     </div>
 
     <div class="control-group">
-      <button id="btnToggleUnknown" class="active">Show Unknown (Z ≥ 119)</button>
+      <button id="btnToggleUnknown">Show Unknown (Z ≥ 119)</button>
       <button id="btnTogglePrimes">Highlight Primes</button>
     </div>
   </div>
@@ -750,7 +750,7 @@ let state = {
   view: "grid",       // "grid" | "polar"
   model: "madelung",  // "madelung" | "pyykko"
   blockFilter: "all",
-  showUnknown: true,
+  showUnknown: false,
   highlightPrimes: false,
   selectedZ: 1,
   scale: 1,
