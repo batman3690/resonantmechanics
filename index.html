@@ -42,10 +42,10 @@
     width: 100%;
     max-width: 1680px;
     margin: 0 auto;
-    padding: 14px 16px 28px;
+    padding: clamp(6px, 1.3vw, 12px) clamp(6px, 1.3vw, 12px) 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: clamp(6px, 1vw, 10px);
   }
 
   /* Header */
@@ -53,7 +53,7 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 12px;
-    padding: clamp(10px, 2.2vw, 16px) clamp(12px, 2.6vw, 18px);
+    padding: clamp(8px, 1.4vw, 12px) clamp(10px, 1.8vw, 14px);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -105,7 +105,7 @@
   }
 
   /* Narrow screens: stack the link under the title, full width and centred */
-  @media (max-width: 760px) {
+  @media (max-width: 600px) {
     header {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -119,12 +119,12 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 7px 10px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: clamp(6px, 1.4vw, 10px);
-    column-gap: clamp(12px, 2vw, 24px);
+    row-gap: clamp(4px, 1vw, 7px);
+    column-gap: clamp(10px, 1.6vw, 20px);
   }
 
   .control-group {
@@ -226,12 +226,12 @@
   /* Main Workspace */
   .workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 330px;
-    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 27vw, 330px);
+    gap: clamp(6px, 1vw, 10px);
     align-items: start;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 800px) {
     .workspace {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -249,7 +249,7 @@
   }
 
   .stage-toolbar {
-    padding: 8px 12px;
+    padding: 5px 10px;
     border-bottom: 1px solid var(--panel-border);
     display: flex;
     flex-wrap: wrap;
@@ -279,15 +279,21 @@
   }
 
   .gesture-hint {
-    font-size: 0.78rem;
+    font-size: clamp(0.64rem, 0.58rem + 0.25vw, 0.78rem);
     color: var(--muted);
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .viewport {
     position: relative;
     width: 100%;
-    height: 68vh;
-    min-height: 420px;
+    height: 66vh;
+    min-height: 380px;
     max-height: 780px;
     overflow: hidden;
     background: radial-gradient(circle at center, #11192c 0%, #090d16 100%);
@@ -328,7 +334,7 @@
 
   /* 32-Column Grid Styling */
   .ptable-container {
-    padding: 24px;
+    padding: 8px;
     display: inline-block;
   }
 
@@ -439,8 +445,8 @@
   }
 
   .g-section-wrap {
-    margin-top: 18px;
-    padding-top: 14px;
+    margin-top: 10px;
+    padding-top: 8px;
     border-top: 1px dashed #334155;
     display: flex;
     align-items: center;
@@ -465,8 +471,8 @@
   .quick-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px 12px;
+    gap: 4px;
+    padding: 5px 10px;
     background: #0f1624;
     border-top: 1px solid var(--panel-border);
   }
@@ -504,17 +510,17 @@
     background: var(--panel);
     border: 1px solid var(--panel-border);
     border-radius: 12px;
-    padding: 16px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 9px;
   }
 
   .inspector-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 12px;
+    gap: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--panel-border);
   }
 
@@ -546,15 +552,17 @@
 
   .spec-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .spec-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
     background: #0f1624;
     border: 1px solid #1e293b;
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 6px 9px;
   }
 
   .spec-item .k {
@@ -579,18 +587,18 @@
     background: #0f1624;
     border: 1px solid #1e293b;
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
 
   .nav-arrows {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
   }
 
   /* Wide screens: the info panel matches the height of the main view box
      and its contents scale to fit (taller view = roomier tiles, shorter = tighter). */
-  @media (min-width: 1025px) {
+  @media (min-width: 801px) {
     .workspace {
       align-items: stretch;
     }
@@ -598,8 +606,8 @@
       container-type: size; /* height comes from the grid row (the main view box) */
       min-height: 0;
       overflow: hidden;
-      padding: clamp(10px, 1.7vh, 16px);
-      gap: clamp(7px, 1.3vh, 12px);
+      padding: clamp(8px, 1.3vh, 12px);
+      gap: clamp(6px, 1.1vh, 9px);
     }
     .spec-list {
       flex: 1 1 auto;
@@ -614,6 +622,27 @@
     }
     .nav-arrows {
       margin-top: auto;
+    }
+    @media (max-width: 900px) {
+      .inspector-card { padding: 8px; }
+      .spec-list { gap: 4px; }
+    }
+
+    @container (max-width: 300px) {
+      .inspector-title h2 { font-size: 1rem; }
+      .inspector-title span { font-size: 0.72rem; }
+      .spec-list { gap: 5px; }
+      .spec-item { padding: 5px 7px; }
+      .spec-item .k { font-size: 0.58rem; }
+      .spec-item .v { font-size: 0.76rem; line-height: 1.2; }
+      .note-box { font-size: 0.7rem; padding: 7px 9px; }
+      .nav-arrows button { padding: 3px 6px; }
+    }
+
+    @container (max-width: 250px) {
+      .spec-item { padding: 4px 5px; }
+      .spec-item .k { font-size: 0.5rem; letter-spacing: -0.02em; }
+      .spec-item .v { font-size: 0.72rem; }
     }
 
     @container (max-height: 680px) {
@@ -647,7 +676,7 @@
     text-align: center;
     font-size: 0.8rem;
     color: var(--muted);
-    padding-top: 4px;
+    padding-top: 0;
   }
 
   footer a {
@@ -983,12 +1012,12 @@ function fitToViewport() {
   const vh = viewport.clientHeight;
   const cw = transformLayer.offsetWidth || 1620;
   const ch = transformLayer.offsetHeight || 580;
-  const sx = (vw - 20) / cw;
-  const sy = (vh - 20) / ch;
+  const sx = (vw - 8) / cw;
+  const sy = (vh - 8) / ch;
   const newScale = Math.max(0.22, Math.min(1.15, Math.min(sx, sy)));
   state.scale = newScale;
-  state.tx = Math.max(10, (vw - cw * newScale) / 2);
-  state.ty = Math.max(10, (vh - ch * newScale) / 2);
+  state.tx = Math.max(4, (vw - cw * newScale) / 2);
+  state.ty = state.view === "grid" ? 6 : Math.max(4, (vh - ch * newScale) / 2);
   applyTransform();
 }
 
