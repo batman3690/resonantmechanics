@@ -1219,9 +1219,7 @@ function updateInspector() {
     electronText = `The ${info.subshell} subshell holds 2(2·${L} + 1) = ${2 * (2 * L + 1)} electrons.`;
   }
   const mappedText = `Mapped from integer Z = ${el.z} onto step k = ${info.k} of ${info.L} in Period ${info.period}, corresponding to polar angle θ = ${thetaFrac} on ring C = ${2 * info.period}π.`;
-  document.getElementById("inspNote").textContent = info.is5g
-    ? electronText
-    : `${electronText} ${mappedText}`;
+  document.getElementById("inspNote").textContent = `${electronText} ${mappedText}`;
 
   document.getElementById("inspPrime").textContent = el.z === 1
     ? "Unit (Empty Product)"
