@@ -144,6 +144,71 @@
     margin-right: 2px;
   }
 
+  /* Fixed control height so glyph buttons (▶) are never a pixel taller than their neighbours */
+  .controls-bar button {
+    height: var(--ctl-h, clamp(28px, 4.2vw, 32px));
+    line-height: 1.1;
+  }
+
+  .lbl-short { display: none; }
+
+  /* Narrow screens (incl. desktop windows with a classic scrollbar): scale the option
+     buttons with the screen width so no row ever breaks onto a second line. */
+  @media (max-width: 480px) {
+    .lbl-long { display: none; }
+    .lbl-short { display: inline; }
+    html .controls-bar button {
+      font-size: clamp(0.56rem, 2.6vw, 0.72rem);
+      padding: 3px clamp(3px, 1.5vw, 7px);
+    }
+    html .controls-bar .filter-btn {
+      gap: clamp(2px, 1vw, 5px);
+      padding: 2px clamp(3px, 1.2vw, 6px);
+    }
+    html .controls-bar .control-group {
+      --label-w: clamp(38px, 12vw, 52px);
+      gap: clamp(2px, 0.8vw, 4px);
+    }
+    html .controls-bar .control-label {
+      font-size: clamp(0.52rem, 1.7vw, 0.62rem);
+    }
+  }
+
+  @media (max-width: 360px) {
+    .controls-bar { --ctl-h: 26px; }
+    button {
+      font-size: 0.64rem;
+      padding: 3px 6px;
+      min-height: 26px;
+    }
+    html .controls-bar .control-group {
+      --label-w: 48px;
+      --btn-h: 26px;
+    }
+    html .controls-bar .control-label {
+      font-size: 0.56rem;
+    }
+    .quick-nav button {
+      min-height: 26px;
+      padding: 2px 4px;
+      font-size: 0.62rem;
+    }
+    .quick-nav .control-label {
+      font-size: 0.56rem;
+    }
+  }
+
+  @media (max-width: 340px) {
+    button { padding: 2px 5px; font-size: 0.6rem; }
+    .controls-bar { padding: 6px 8px; }
+    html .controls-bar .control-group { --label-w: 42px; gap: 3px; }
+    .quick-nav { padding: 4px 3px; }
+    .quick-nav .control-label { display: none; }
+    html .filter-btn { gap: 3px; padding: 2px 5px; }
+    .block-dot { width: 6px; height: 6px; }
+    .quick-nav button { padding: 2px 3px; font-size: 0.58rem; }
+  }
+
   /* Above phone width the bar is a grid: every group has the same label width and
      groups in the same column start their buttons at the same x, whatever the label text. */
   @media (min-width: 641px) {
@@ -286,7 +351,15 @@
     text-align: right;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .gesture-hint .hint-short { display: none; }
+  .stage-toolbar { container-type: inline-size; }
+  @container (max-width: 600px) {
+    .gesture-hint .hint-long { display: none; }
+    .gesture-hint .hint-short { display: inline; }
+  }
+  @container (max-width: 400px) {
+    .gesture-hint { display: none; }
   }
 
   .viewport {
@@ -707,7 +780,7 @@
     <div class="control-group">
       <span class="control-label">Model:</span>
       <button id="btnModelMadelung" class="active">Madelung (1–168)</button>
-      <button id="btnModelPyykko">Pyykkö Relativistic (1–172)</button>
+      <button id="btnModelPyykko">Pyykkö<span class="lbl-long"> Relativistic</span> (1–172)</button>
     </div>
 
     <div class="control-group">
@@ -744,7 +817,7 @@
           <button id="btnZoomFit">Fit</button>
           <button id="btnZoomReset">100%</button>
         </div>
-        <span class="gesture-hint">Drag to pan · Pinch or scroll to zoom · Tap element to inspect</span>
+        <span class="gesture-hint"><span class="hint-long">Drag to pan · Pinch or scroll to zoom · Tap element to inspect</span><span class="hint-short">Drag · Pinch · Tap</span></span>
       </div>
 
       <div class="viewport" id="viewport">
@@ -757,7 +830,7 @@
         <button data-jump="f-center">f-Block</button>
         <button data-jump="d-block">d-Block</button>
         <button data-jump="p-right">p-Block</button>
-        <button data-jump="5g-row">Period 8 &amp; 5g</button>
+        <button data-jump="5g-row"><span class="lbl-long">Period 8 &amp; 5g</span><span class="lbl-short">P8 &amp; 5g</span></button>
       </div>
     </div>
 
@@ -951,7 +1024,7 @@ function getPyykkoInfo(z) {
   // Period 9 ring holds 4 slots: 9s (Z = 167..168) and 9p1/2 (Z = 169..170).
   if (z <= 120) return { period: 8, k: z - 118, L: 50, block: "s", subshell: "8s", col: z - 118, is5g: false };
   if (z <= 122) return { period: 8, k: z - 118, L: 50, block: "p", subshell: "8p1/2", col: z - 94, is5g: false };
-  if (z <= 124) return { period: 8, k: z - 118, L: 50, block: "f", subshell: "6f", col: z - 120, is5g: false };
+  if (z <= 124) return { period: 8, k: z - 118, L: 50, block: "d", subshell: "7d3/2", col: z - 94, is5g: false };
   if (z <= 142) return { period: 8, k: z - 118, L: 50, block: "g", subshell: "5g", col: z - 124, is5g: true };
   if (z <= 156) return { period: 8, k: z - 118, L: 50, block: "f", subshell: "6f", col: z - 140, is5g: false };
   if (z <= 166) return { period: 8, k: z - 118, L: 50, block: "d", subshell: "7d", col: z - 140, is5g: false };
@@ -1169,21 +1242,6 @@ function renderGrid() {
     grid.appendChild(rh);
 
     for (let c = 1; c <= 32; c++) {
-      if (r === 8 && c === 3) {
-        const anchor = document.createElement("div");
-        anchor.className = "g-anchor-cell";
-        anchor.innerHTML = "<span>5g *</span><span>18 el</span>";
-        anchor.title = "Click to jump to extracted 5g-block";
-        anchor.addEventListener("click", () => {
-          if (dragMoved) return;
-          const first5g = gElements[0];
-          if (first5g) selectElement(first5g.z);
-          jumpToSection("5g-row");
-        });
-        grid.appendChild(anchor);
-        continue;
-      }
-
       const el = matrix[r][c];
       if (!el) {
         const empty = document.createElement("div");
@@ -1192,6 +1250,29 @@ function renderGrid() {
       }
       grid.appendChild(createCell(el));
     }
+  }
+
+  // 5g anchor sits in its own row below the table (column 3), so it never covers an element
+  const anchorRowHeader = document.createElement("div");
+  anchorRowHeader.className = "row-header";
+  anchorRowHeader.textContent = "5g";
+  grid.appendChild(anchorRowHeader);
+  for (let c = 1; c <= 32; c++) {
+    if (c !== 3) {
+      grid.appendChild(document.createElement("div"));
+      continue;
+    }
+    const anchor = document.createElement("div");
+    anchor.className = "g-anchor-cell";
+    anchor.innerHTML = "<span>5g *</span><span>18 el</span>";
+    anchor.title = "Click to jump to extracted 5g-block";
+    anchor.addEventListener("click", () => {
+      if (dragMoved) return;
+      const first5g = gElements[0];
+      if (first5g) selectElement(first5g.z);
+      jumpToSection("5g-row");
+    });
+    grid.appendChild(anchor);
   }
 
   wrap.appendChild(grid);
