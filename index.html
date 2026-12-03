@@ -124,7 +124,7 @@
     flex-wrap: wrap;
     align-items: center;
     row-gap: clamp(4px, 1vw, 7px);
-    column-gap: clamp(10px, 1.6vw, 20px);
+    column-gap: clamp(8px, 1.2vw, 16px);
   }
 
   .control-group {
@@ -148,6 +148,11 @@
   .controls-bar button {
     height: var(--ctl-h, clamp(28px, 4.2vw, 32px));
     line-height: 1.1;
+    /* never let a button shrink and split its label over two lines */
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-left: clamp(7px, 1.3vw, 9px);
+    padding-right: clamp(7px, 1.3vw, 9px);
   }
 
   .lbl-short { display: none; }
@@ -215,7 +220,7 @@
     .controls-bar {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      --label-w: 64px;
+      --label-w: 58px;
     }
     .controls-bar .control-label {
       flex: 0 0 var(--label-w);
@@ -224,7 +229,7 @@
   @media (min-width: 860px) {
     .controls-bar { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
   }
-  @media (min-width: 1200px) {
+  @media (min-width: 1240px) {
     .controls-bar { grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
   }
 
