@@ -497,6 +497,10 @@
   .block-f { background: rgba(245, 158, 11, 0.26); border-color: rgba(245, 158, 11, 0.65); }
   .block-g { background: rgba(168, 85, 247, 0.28); border-color: rgba(168, 85, 247, 0.75); }
 
+  .g-anchor-cell.dimmed {
+    opacity: 0.18;
+  }
+
   .g-anchor-cell {
     background: rgba(168, 85, 247, 0.35);
     border: 1.5px dashed #c084fc;
@@ -1256,6 +1260,8 @@ function renderGrid() {
     }
     const anchor = document.createElement("div");
     anchor.className = "g-anchor-cell";
+    // follow the block filter like every other box: only "All" and "5g" keep it lit
+    if (state.blockFilter !== "all" && state.blockFilter !== "g") anchor.classList.add("dimmed");
     anchor.innerHTML = "<span>5g *</span><span>18 el</span>";
     anchor.title = "Click to jump to extracted 5g-block";
     anchor.addEventListener("click", () => {
