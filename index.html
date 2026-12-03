@@ -521,16 +521,8 @@
     margin-top: 10px;
     padding-top: 8px;
     border-top: 1px dashed #334155;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .g-section-label {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #d8b4fe;
-    min-width: 110px;
+    /* row-header column (36px) + 2 table columns (46px each) + 3 gaps (4px) => first box sits under column 3 */
+    padding-left: calc(36px + 2 * 46px + 3 * 4px);
   }
 
   .g-row-grid {
@@ -1282,13 +1274,6 @@ function renderGrid() {
   gWrap.className = "g-section-wrap";
   gWrap.id = "gBlockRow";
 
-  const gLabel = document.createElement("div");
-  gLabel.className = "g-section-label";
-  gLabel.textContent = state.model === "madelung"
-    ? "* 5g-block Z: 121–138"
-    : "* 5g-block Z: 125–142";
-  gWrap.appendChild(gLabel);
-
   const gGrid = document.createElement("div");
   gGrid.className = "g-row-grid";
   gElements.forEach(el => gGrid.appendChild(createCell(el)));
@@ -1673,7 +1658,7 @@ function jumpToSection(target) {
 document.getElementById("btnViewGrid").addEventListener("click", (e) => {
   pauseAnim();
   state.view = "grid";
-  e.target.classList.add("active");
+  e.currentTarget.classList.add("active");
   document.getElementById("btnViewPolar").classList.remove("active");
   render();
   fitToViewport();
@@ -1681,7 +1666,7 @@ document.getElementById("btnViewGrid").addEventListener("click", (e) => {
 
 document.getElementById("btnViewPolar").addEventListener("click", (e) => {
   state.view = "polar";
-  e.target.classList.add("active");
+  e.currentTarget.classList.add("active");
   document.getElementById("btnViewGrid").classList.remove("active");
   render();
   fitToViewport();
@@ -1691,7 +1676,7 @@ document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
   state.model = "madelung";
   if (state.selectedZ > 168) state.selectedZ = 168;
   updateAnimUi();
-  e.target.classList.add("active");
+  e.currentTarget.classList.add("active");
   document.getElementById("btnModelPyykko").classList.remove("active");
   render();
   fitToViewport();
@@ -1700,7 +1685,7 @@ document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
 document.getElementById("btnModelPyykko").addEventListener("click", (e) => {
   state.model = "pyykko";
   updateAnimUi();
-  e.target.classList.add("active");
+  e.currentTarget.classList.add("active");
   document.getElementById("btnModelMadelung").classList.remove("active");
   render();
   fitToViewport();
@@ -1717,13 +1702,13 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 
 document.getElementById("btnToggleUnknown").addEventListener("click", (e) => {
   state.highlightUnknown = !state.highlightUnknown;
-  e.target.classList.toggle("active", state.highlightUnknown);
+  e.currentTarget.classList.toggle("active", state.highlightUnknown);
   render();
 });
 
 document.getElementById("btnTogglePrimes").addEventListener("click", (e) => {
   state.highlightPrimes = !state.highlightPrimes;
-  e.target.classList.toggle("active", state.highlightPrimes);
+  e.currentTarget.classList.toggle("active", state.highlightPrimes);
   render();
 });
 
