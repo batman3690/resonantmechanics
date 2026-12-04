@@ -407,7 +407,6 @@
     top: 0;
     left: 0;
     transform-origin: 0 0;
-    will-change: transform;
   }
 
   /* 32-Column Grid Styling */
@@ -441,13 +440,13 @@
     cursor: pointer;
     border: 1px solid rgba(255, 255, 255, 0.16);
     position: relative;
-    transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    transition: opacity 0.15s ease;
   }
 
   .el-cell:hover {
-    transform: scale(1.08);
     z-index: 10;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline-offset: -1px;
   }
 
   .el-cell.selected {
@@ -1077,7 +1076,7 @@ const transformLayer = document.getElementById("transformLayer");
 const zoomReadout = document.getElementById("zoomReadout");
 
 function applyTransform() {
-  transformLayer.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+  transformLayer.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
   zoomReadout.textContent = Math.round(state.scale * 100) + "%";
 }
 
@@ -1091,7 +1090,8 @@ function fitToViewport() {
   const newScale = Math.max(0.22, Math.min(1.15, Math.min(sx, sy)));
   state.scale = newScale;
   state.tx = Math.max(4, (vw - cw * newScale) / 2);
-  state.ty = state.view === "grid" ? 6 : Math.max(4, (vh - ch * newScale) / 2);
+  // Always centre the table vertically in the box, at every width
+  state.ty = Math.max(4, (vh - ch * newScale) / 2);
   applyTransform();
 }
 
