@@ -461,6 +461,17 @@
     outline-offset: -1px;
   }
 
+  .el-cell:focus-visible,
+  .g-anchor-cell:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  svg g:focus-visible > circle:first-of-type {
+    stroke: #ffffff;
+    stroke-width: 3;
+  }
+
   .el-cell.selected {
     outline: 2.5px solid #ffffff;
     z-index: 12;
@@ -790,30 +801,30 @@
   <div class="controls-bar">
     <div class="control-group">
       <span class="control-label" data-i18n="view">View:</span>
-      <button id="btnViewGrid" class="active" data-i18n="grid">32-Col Grid</button>
-      <button id="btnViewPolar" data-i18n="polar">2πn Polar Spiral</button>
+      <button id="btnViewGrid" class="active" aria-pressed="true" data-i18n="grid">32-Col Grid</button>
+      <button id="btnViewPolar" aria-pressed="false" data-i18n="polar">2πn Polar Spiral</button>
     </div>
 
     <div class="control-group">
       <span class="control-label" data-i18n="model">Model:</span>
-      <button id="btnModelMadelung" class="active">Madelung (1–168)</button>
-      <button id="btnModelPyykko">Pyykkö<span class="lbl-long" data-i18n="rel"> Relativistic</span> (1–172)</button>
+      <button id="btnModelMadelung" class="active" aria-pressed="true">Madelung (1–168)</button>
+      <button id="btnModelPyykko" aria-pressed="false">Pyykkö<span class="lbl-long" data-i18n="rel"> Relativistic</span> (1–172)</button>
     </div>
 
     <div class="control-group">
       <span class="control-label" data-i18n="filter">Filter:</span>
-      <button id="btnToggleUnknown" data-i18n="hlUnk">Highlight Unknown</button>
-      <button id="btnTogglePrimes" data-i18n="hlPrime">Highlight Primes</button>
+      <button id="btnToggleUnknown" aria-pressed="false" data-i18n="hlUnk">Highlight Unknown</button>
+      <button id="btnTogglePrimes" aria-pressed="false" data-i18n="hlPrime">Highlight Primes</button>
     </div>
 
     <div class="control-group">
       <span class="control-label" data-i18n="block">Block:</span>
-      <button class="filter-btn active" data-block="all" data-i18n="all">All</button>
-      <button class="filter-btn" data-block="s"><span class="block-dot" style="background:var(--s-color)"></span>s</button>
-      <button class="filter-btn" data-block="p"><span class="block-dot" style="background:var(--p-color)"></span>p</button>
-      <button class="filter-btn" data-block="d"><span class="block-dot" style="background:var(--d-color)"></span>d</button>
-      <button class="filter-btn" data-block="f"><span class="block-dot" style="background:var(--f-color)"></span>f</button>
-      <button class="filter-btn" data-block="g"><span class="block-dot" style="background:var(--g-color)"></span>5g</button>
+      <button class="filter-btn active" aria-pressed="true" data-block="all" data-i18n="all">All</button>
+      <button class="filter-btn" aria-pressed="false" data-block="s"><span class="block-dot" style="background:var(--s-color)"></span>s</button>
+      <button class="filter-btn" aria-pressed="false" data-block="p"><span class="block-dot" style="background:var(--p-color)"></span>p</button>
+      <button class="filter-btn" aria-pressed="false" data-block="d"><span class="block-dot" style="background:var(--d-color)"></span>d</button>
+      <button class="filter-btn" aria-pressed="false" data-block="f"><span class="block-dot" style="background:var(--f-color)"></span>f</button>
+      <button class="filter-btn" aria-pressed="false" data-block="g"><span class="block-dot" style="background:var(--g-color)"></span>5g</button>
     </div>
 
     <div class="control-group">
@@ -1396,15 +1407,27 @@ function renderGrid() {
     }
     const anchor = document.createElement("div");
     anchor.className = "g-anchor-cell";
+    anchor.setAttribute("role", "button");
+    anchor.setAttribute("tabindex", "0");
+    anchor.setAttribute("aria-label", t("anchorTip"));
     // follow the block filter like every other box: only "All" and "5g" keep it lit
     if (state.blockFilter !== "all" && state.blockFilter !== "g") anchor.classList.add("dimmed");
     anchor.innerHTML = "<span>5g *</span><span>18 el</span>";
     anchor.title = t("anchorTip");
-    anchor.addEventListener("click", () => {
+    const activateAnchor = () => {
       if (dragMoved) return;
       const first5g = gElements[0];
       if (first5g) selectElement(first5g.z);
       jumpToSection("5g-row");
+    };
+    anchor.addEventListener("click", activateAnchor);
+    anchor.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        const first5g = gElements[0];
+        if (first5g) selectElement(first5g.z);
+        jumpToSection("5g-row");
+      }
     });
     grid.appendChild(anchor);
   }
@@ -1430,6 +1453,12 @@ function createCell(el) {
   const info = getActiveInfo(el);
   const cell = document.createElement("div");
   cell.className = `el-cell block-${info.block}`;
+  cell.setAttribute("role", "button");
+  cell.setAttribute("tabindex", "0");
+  cell.setAttribute(
+    "aria-label",
+    `Z ${el.z}: ${el.known ? elName(el) : t("unk", { z: el.z })}, ${info.subshell}`
+  );
   if (!el.known) cell.classList.add("unknown");
   if (el.z === state.selectedZ) cell.classList.add("selected");
   if (state.highlightPrimes && el.prime) cell.classList.add("prime-highlight");
@@ -1445,9 +1474,16 @@ function createCell(el) {
     <span class="el-sub">${info.subshell}</span>
   `;
 
-  cell.addEventListener("click", () => {
+  const activateCell = () => {
     if (dragMoved) return;
     selectElement(el.z);
+  };
+  cell.addEventListener("click", activateCell);
+  cell.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectElement(el.z);
+    }
   });
 
   return cell;
@@ -1573,6 +1609,12 @@ function renderPolar() {
 
     const dimmed = state.blockFilter !== "all" && info.block !== state.blockFilter;
     const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("role", "button");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute(
+      "aria-label",
+      `Z ${el.z}: ${el.known ? elName(el) : t("unk", { z: el.z })}, ${info.subshell}`
+    );
     g.style.cursor = "pointer";
     g.style.opacity = String((dimmed ? 0.18 : 1) * appear);
 
@@ -1609,9 +1651,16 @@ function renderPolar() {
     txt.textContent = showLabel ? el.sym : el.z;
     g.appendChild(txt);
 
-    g.addEventListener("click", () => {
+    const activateNode = () => {
       if (dragMoved) return;
       selectElement(el.z);
+    };
+    g.addEventListener("click", activateNode);
+    g.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectElement(el.z);
+      }
     });
 
     svg.appendChild(g);
@@ -1801,7 +1850,10 @@ document.getElementById("btnViewGrid").addEventListener("click", (e) => {
   pauseAnim();
   state.view = "grid";
   e.currentTarget.classList.add("active");
-  document.getElementById("btnViewPolar").classList.remove("active");
+  e.currentTarget.setAttribute("aria-pressed", "true");
+  const polarButton = document.getElementById("btnViewPolar");
+  polarButton.classList.remove("active");
+  polarButton.setAttribute("aria-pressed", "false");
   render();
   fitToViewport();
 });
@@ -1809,7 +1861,10 @@ document.getElementById("btnViewGrid").addEventListener("click", (e) => {
 document.getElementById("btnViewPolar").addEventListener("click", (e) => {
   state.view = "polar";
   e.currentTarget.classList.add("active");
-  document.getElementById("btnViewGrid").classList.remove("active");
+  e.currentTarget.setAttribute("aria-pressed", "true");
+  const gridButton = document.getElementById("btnViewGrid");
+  gridButton.classList.remove("active");
+  gridButton.setAttribute("aria-pressed", "false");
   render();
   fitToViewport();
 });
@@ -1819,7 +1874,10 @@ document.getElementById("btnModelMadelung").addEventListener("click", (e) => {
   if (state.selectedZ > 168) state.selectedZ = 168;
   updateAnimUi();
   e.currentTarget.classList.add("active");
-  document.getElementById("btnModelPyykko").classList.remove("active");
+  e.currentTarget.setAttribute("aria-pressed", "true");
+  const pyykkoButton = document.getElementById("btnModelPyykko");
+  pyykkoButton.classList.remove("active");
+  pyykkoButton.setAttribute("aria-pressed", "false");
   render();
   fitToViewport();
 });
@@ -1828,15 +1886,22 @@ document.getElementById("btnModelPyykko").addEventListener("click", (e) => {
   state.model = "pyykko";
   updateAnimUi();
   e.currentTarget.classList.add("active");
-  document.getElementById("btnModelMadelung").classList.remove("active");
+  e.currentTarget.setAttribute("aria-pressed", "true");
+  const madelungButton = document.getElementById("btnModelMadelung");
+  madelungButton.classList.remove("active");
+  madelungButton.setAttribute("aria-pressed", "false");
   render();
   fitToViewport();
 });
 
 document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".filter-btn").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-pressed", "false");
+    });
     btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
     state.blockFilter = btn.dataset.block;
     render();
   });
@@ -1845,12 +1910,14 @@ document.querySelectorAll(".filter-btn").forEach(btn => {
 document.getElementById("btnToggleUnknown").addEventListener("click", (e) => {
   state.highlightUnknown = !state.highlightUnknown;
   e.currentTarget.classList.toggle("active", state.highlightUnknown);
+  e.currentTarget.setAttribute("aria-pressed", String(state.highlightUnknown));
   render();
 });
 
 document.getElementById("btnTogglePrimes").addEventListener("click", (e) => {
   state.highlightPrimes = !state.highlightPrimes;
   e.currentTarget.classList.toggle("active", state.highlightPrimes);
+  e.currentTarget.setAttribute("aria-pressed", String(state.highlightPrimes));
   render();
 });
 
@@ -1925,8 +1992,12 @@ function animFrame(ts) {
 function showPolarView() {
   if (state.view === "polar") return;
   state.view = "polar";
-  document.getElementById("btnViewPolar").classList.add("active");
-  document.getElementById("btnViewGrid").classList.remove("active");
+  const polarButton = document.getElementById("btnViewPolar");
+  const gridButton = document.getElementById("btnViewGrid");
+  polarButton.classList.add("active");
+  polarButton.setAttribute("aria-pressed", "true");
+  gridButton.classList.remove("active");
+  gridButton.setAttribute("aria-pressed", "false");
   render();
   fitToViewport();
 }
