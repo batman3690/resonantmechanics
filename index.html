@@ -1609,6 +1609,7 @@ function renderPolar() {
 
     const dimmed = state.blockFilter !== "all" && info.block !== state.blockFilter;
     const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("data-block", info.block);
     g.setAttribute("role", "button");
     g.setAttribute("tabindex", "0");
     g.setAttribute(
@@ -1773,7 +1774,7 @@ function updateInspector() {
     : (el.prime ? t("primeN") : t("comp"));
 }
 
-// Polar-spiral jump: frame the nodes of the requested block on the outer rings
+// Jump navigation: isolate the requested block and frame every one of its elements.
 const POLAR_JUMP_BLOCK = {
   "s-left": "s",
   "f-center": "f",
@@ -1782,67 +1783,96 @@ const POLAR_JUMP_BLOCK = {
   "5g-row": "g"
 };
 
-function jumpToPolarSection(target) {
-  const block = POLAR_JUMP_BLOCK[target];
-  if (!block) return;
-  const maxZ = state.model === "madelung" ? 168 : 172;
-  const cx = 470, cy = 470, stepR = 48; // must match renderPolar()
+function setJumpBlockFilter(block) {
+  state.blockFilter = block;
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    const active = btn.dataset.block === block;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
 
-  const nodes = [];
-  for (let z = 1; z <= maxZ; z++) {
-    const info = getActiveInfo(ELEMENTS[z - 1]);
-    if (!info || info.block !== block) continue;
-    const theta = (2 * Math.PI * info.k) / info.L;
-    const rad = info.period * stepR;
-    nodes.push({ period: info.period, x: cx + rad * Math.cos(theta), y: cy - rad * Math.sin(theta) });
-  }
-  if (!nodes.length) return;
-
-  // Focus on the two outermost rings that contain this block
-  const topPeriod = Math.max(...nodes.map(n => n.period));
-  const focus = nodes.filter(n => n.period >= topPeriod - 1);
-
-  const minX = Math.min(...focus.map(n => n.x)) - 30;
-  const maxX = Math.max(...focus.map(n => n.x)) + 30;
-  const minY = Math.min(...focus.map(n => n.y)) - 30;
-  const maxY = Math.max(...focus.map(n => n.y)) + 30;
-
+function frameBounds(minX, maxX, minY, maxY, padding = 36) {
   const vw = viewport.clientWidth;
   const vh = viewport.clientHeight;
-  const s = Math.max(0.6, Math.min(2.6, Math.min(vw / (maxX - minX), vh / (maxY - minY))));
-  state.scale = s;
-  state.tx = vw / 2 - ((minX + maxX) / 2) * s;
-  state.ty = vh / 2 - ((minY + maxY) / 2) * s;
+  const width = Math.max(1, maxX - minX);
+  const height = Math.max(1, maxY - minY);
+  // Fit the complete block in both dimensions, then centre its bounding box.
+  const scale = Math.max(0.12, Math.min(2.6,
+    Math.min((vw - padding * 2) / width, (vh - padding * 2) / height)
+  ));
+  state.scale = scale;
+  state.tx = vw / 2 - ((minX + maxX) / 2) * scale;
+  state.ty = vh / 2 - ((minY + maxY) / 2) * scale;
   applyTransform();
 }
 
-function jumpToSection(target) {
-  if (state.view === "polar") {
-    jumpToPolarSection(target);
-    return;
-  }
-  const vw = viewport.clientWidth;
-  const vh = viewport.clientHeight;
-  const s = Math.max(0.75, Math.min(1.15, vw / 680));
-  state.scale = s;
+function jumpToPolarSection(target) {
+  const block = POLAR_JUMP_BLOCK[target];
+  if (!block) return;
 
-  if (target === "s-left") {
-    state.tx = 12;
-    state.ty = 12;
-  } else if (target === "f-center") {
-    state.tx = -340 * s + vw * 0.15;
-    state.ty = -210 * s + vh * 0.25;
-  } else if (target === "d-block") {
-    state.tx = -820 * s + vw * 0.15;
-    state.ty = -140 * s + vh * 0.2;
-  } else if (target === "p-right") {
-    state.tx = -1280 * s + vw * 0.25;
-    state.ty = 12;
-  } else if (target === "5g-row") {
-    state.tx = 12;
-    state.ty = -360 * s + vh * 0.25;
+  const nodes = [...transformLayer.querySelectorAll(`svg g[data-block="${block}"]`)];
+  if (!nodes.length) return;
+
+  // getBBox() returns untransformed SVG coordinates and includes every node,
+  // rather than just the outermost two rings.
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  nodes.forEach(node => {
+    const box = node.getBBox();
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
+  });
+  frameBounds(minX, maxX, minY, maxY, 44);
+}
+
+function jumpToGridSection(target) {
+  const block = POLAR_JUMP_BLOCK[target];
+  if (!block) return;
+
+  const cells = [...transformLayer.querySelectorAll(`.el-cell.block-${block}`)];
+  if (!cells.length) return;
+
+  // Convert transformed client rectangles back into transform-layer coordinates.
+  const layerRect = transformLayer.getBoundingClientRect();
+  const scale = state.scale || 1;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  cells.forEach(cell => {
+    const rect = cell.getBoundingClientRect();
+    const left = (rect.left - layerRect.left) / scale;
+    const top = (rect.top - layerRect.top) / scale;
+    const right = (rect.right - layerRect.left) / scale;
+    const bottom = (rect.bottom - layerRect.top) / scale;
+    minX = Math.min(minX, left);
+    minY = Math.min(minY, top);
+    maxX = Math.max(maxX, right);
+    maxY = Math.max(maxY, bottom);
+  });
+  frameBounds(minX, maxX, minY, maxY, 28);
+}
+
+function jumpToSection(target) {
+  const block = POLAR_JUMP_BLOCK[target];
+  if (!block) return;
+
+  // A jump must reveal the complete block, including nodes not yet reached by
+  // an in-progress spiral animation.
+  anim.active = false;
+  anim.playing = false;
+  anim.progress = 0;
+  updateAnimUi();
+
+  if (state.view === "polar") {
+    // A jump is navigation only in both views: preserve the user's current
+    // block filter (including "All") and keep every other group visible.
+    // Re-render after stopping the animation so every spiral node is present.
+    render();
+    jumpToPolarSection(target);
+  } else {
+    // Preserve the current filter and keep every other group visible.
+    jumpToGridSection(target);
   }
-  applyTransform();
 }
 
 // Button Bindings
@@ -1896,13 +1926,7 @@ document.getElementById("btnModelPyykko").addEventListener("click", (e) => {
 
 document.querySelectorAll(".filter-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(b => {
-      b.classList.remove("active");
-      b.setAttribute("aria-pressed", "false");
-    });
-    btn.classList.add("active");
-    btn.setAttribute("aria-pressed", "true");
-    state.blockFilter = btn.dataset.block;
+    setJumpBlockFilter(btn.dataset.block);
     render();
   });
 });
