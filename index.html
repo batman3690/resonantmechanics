@@ -1235,15 +1235,47 @@ function applyTransform() {
 function fitToViewport() {
   const vw = viewport.clientWidth;
   const vh = viewport.clientHeight;
-  const cw = transformLayer.offsetWidth || 1620;
-  const ch = transformLayer.offsetHeight || 580;
-  const sx = (vw - 8) / cw;
-  const sy = (vh - 8) / ch;
-  const newScale = Math.max(0.22, Math.min(1.15, Math.min(sx, sy)));
+  // Measure the actual rendered lattice (SVG in polar mode, HTML grid otherwise).
+  // Do not use fixed fallback dimensions: they can leave the spiral undersized
+  // or incorrectly centred when its view or model changes.
+  const content = transformLayer.firstElementChild;
+  if (!content || vw <= 0 || vh <= 0) return;
+
+  // SVGElement does not reliably expose offsetWidth/offsetHeight in all
+  // browsers. Its client rect is affected by the current CSS transform, so
+  // use the SVG's own geometry bounds for a stable, repeatable fit.
+  const isSvg = content.namespaceURI === "http://www.w3.org/2000/svg";
+  const bounds = content.getBoundingClientRect();
+  let cw, ch, bx = 0, by = 0;
+
+  if (isSvg && state.view === "polar" && typeof content.getBBox === "function") {
+    // Fit the actual spiral artwork, not the unused margins inside its
+    // 940×940 SVG canvas. getBBox includes the path, nodes, and labels.
+    const box = content.getBBox();
+    bx = box.x;
+    by = box.y;
+    cw = box.width;
+    ch = box.height;
+  } else {
+    const declaredWidth = isSvg ? Number(content.getAttribute("width")) : 0;
+    const declaredHeight = isSvg ? Number(content.getAttribute("height")) : 0;
+    cw = isSvg ? declaredWidth : (content.offsetWidth || bounds.width);
+    ch = isSvg ? declaredHeight : (content.offsetHeight || bounds.height);
+  }
+  if (!cw || !ch) return;
+
+  const padding = 8; // Small, even clearance between the artwork and box edge.
+  const sx = Math.max(1, vw - padding * 2) / cw;
+  const sy = Math.max(1, vh - padding * 2) / ch;
+  // Fit the complete spiral without cropping. Its outer artwork reaches the
+  // limiting viewport edge, rather than leaving the SVG's internal margin.
+  const fitScale = Math.min(sx, sy);
+  const newScale = state.view === "polar"
+    ? Math.max(0.05, fitScale)
+    : Math.max(0.22, Math.min(1.15, fitScale));
   state.scale = newScale;
-  state.tx = Math.max(4, (vw - cw * newScale) / 2);
-  // Always centre the table vertically in the box, at every width
-  state.ty = Math.max(4, (vh - ch * newScale) / 2);
+  state.tx = (vw - cw * newScale) / 2 - bx * newScale;
+  state.ty = (vh - ch * newScale) / 2 - by * newScale;
   applyTransform();
 }
 
@@ -1972,9 +2004,33 @@ document.getElementById("btnZoomIn").addEventListener("click", () => zoomAt(1.22
 document.getElementById("btnZoomOut").addEventListener("click", () => zoomAt(0.82));
 document.getElementById("btnZoomFit").addEventListener("click", fitToViewport);
 document.getElementById("btnZoomReset").addEventListener("click", () => {
+  // Return to true 100% scale, but centre the visible artwork in the viewport
+  // instead of snapping its top-left corner to a fixed 16px offset.
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const content = transformLayer.firstElementChild;
+  if (!content || !vw || !vh) return;
+
+  const isSvg = content.namespaceURI === "http://www.w3.org/2000/svg";
+  let cw, ch, bx = 0, by = 0;
+  if (isSvg && state.view === "polar" && typeof content.getBBox === "function") {
+    const box = content.getBBox();
+    bx = box.x;
+    by = box.y;
+    cw = box.width;
+    ch = box.height;
+  } else if (isSvg) {
+    cw = Number(content.getAttribute("width"));
+    ch = Number(content.getAttribute("height"));
+  } else {
+    cw = content.offsetWidth;
+    ch = content.offsetHeight;
+  }
+  if (!cw || !ch) return;
+
   state.scale = 1;
-  state.tx = 16;
-  state.ty = 16;
+  state.tx = (vw - cw) / 2 - bx;
+  state.ty = (vh - ch) / 2 - by;
   applyTransform();
 });
 
@@ -1985,16 +2041,22 @@ document.querySelectorAll("#quickNav button").forEach(btn => {
 document.getElementById("btnPrevZ").addEventListener("click", () => selectElement(state.selectedZ - 1));
 document.getElementById("btnNextZ").addEventListener("click", () => selectElement(state.selectedZ + 1));
 
-// Mobile browsers fire "resize" when the address bar shows/hides while the page
-// scrolls (height-only change). Only re-fit when the viewport WIDTH changes
-// (e.g. rotation), so the user's zoom/pan is not reset by page scrolling.
-let lastViewportWidth = viewport.clientWidth;
-window.addEventListener("resize", () => {
-  const w = viewport.clientWidth;
-  if (w === lastViewportWidth) return;
-  lastViewportWidth = w;
-  fitToViewport();
-});
+// Keep the polar lattice fitted when the actual stage dimensions change,
+// including height changes and desktop window resizing. Grid mode retains the
+// user's pan/zoom unless they explicitly press Fit.
+let lastViewportSize = `${viewport.clientWidth}x${viewport.clientHeight}`;
+const refitPolarViewport = () => {
+  const size = `${viewport.clientWidth}x${viewport.clientHeight}`;
+  if (size === lastViewportSize) return;
+  lastViewportSize = size;
+  if (state.view === "polar") fitToViewport();
+};
+if ("ResizeObserver" in window) {
+  const viewportResizeObserver = new ResizeObserver(refitPolarViewport);
+  viewportResizeObserver.observe(viewport);
+} else {
+  window.addEventListener("resize", refitPolarViewport);
+}
 
 // ===== Spiral unfolding animation =====
 const btnAnimPlay = document.getElementById("btnAnimPlay");
