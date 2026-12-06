@@ -1499,13 +1499,17 @@ function createCell(el) {
   return cell;
 }
 
+// Archimedean spiral parameterization shared by the guide, element nodes,
+// and animation: r = a + bθ, with one full turn per period.
 function renderPolar() {
   const maxZ = state.model === "madelung" ? 168 : 172;
   const maxRing = state.model === "madelung" ? 8 : 9;
   const size = 940;
   const cx = size / 2;
   const cy = size / 2;
-  const stepR = 48;
+  const baseRadius = 14;
+  const radialPitch = 43;
+  const turnsPerPeriod = 1;
 
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(svgNS, "svg");
@@ -1514,31 +1518,63 @@ function renderPolar() {
   svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
   svg.style.display = "block";
 
-  // Concentric 2πR rings
-  for (let r = 1; r <= maxRing; r++) {
-    const circle = document.createElementNS(svgNS, "circle");
-    circle.setAttribute("cx", cx);
-    circle.setAttribute("cy", cy);
-    circle.setAttribute("r", r * stepR);
-    circle.setAttribute("fill", "none");
-    circle.setAttribute("stroke", "#26334d");
-    circle.setAttribute("stroke-dasharray", "4 4");
-    svg.appendChild(circle);
+  // Preserve the exact angle reported by the inspector: θ = 2π·k/L.
+  // Period adds whole revolutions without changing the displayed angle modulo 360°.
+  const turnsOf = (info) =>
+    (info.period - 1) * turnsPerPeriod + (info.k / info.L) * turnsPerPeriod;
 
+  const pointAt = (turns) => {
+    const theta = 2 * Math.PI * turns;
+    const radius = baseRadius + radialPitch * turns;
+    return {
+      x: cx + radius * Math.cos(theta),
+      y: cy - radius * Math.sin(theta)
+    };
+  };
+
+  // Dense sampling of the exact Archimedean polar equation produces a
+  // visually smooth continuous SVG path while retaining its linear pitch.
+  const pathDataTo = (endTurns, samplesPerTurn = 180, startTurns = 0) => {
+    const span = endTurns - startTurns;
+    const count = Math.max(2, Math.ceil(Math.abs(span) * samplesPerTurn));
+    let d = "";
+    for (let i = 0; i <= count; i++) {
+      const turns = startTurns + span * i / count;
+      const p = pointAt(turns);
+      d += `${i === 0 ? "M" : "L"}${p.x.toFixed(2)},${p.y.toFixed(2)} `;
+    }
+    return d.trim();
+  };
+
+  // Continuous spiral guide replaces the old disconnected concentric rings.
+  const spiral = document.createElementNS(svgNS, "path");
+  spiral.setAttribute("d", pathDataTo(maxRing));
+  spiral.setAttribute("fill", "none");
+  spiral.setAttribute("stroke", "#26334d");
+  spiral.setAttribute("stroke-width", "1.35");
+  spiral.setAttribute("stroke-linecap", "round");
+  spiral.setAttribute("stroke-linejoin", "round");
+  spiral.style.pointerEvents = "none";
+  svg.appendChild(spiral);
+
+  // Period labels mark the start of each revolution on the spiral.
+  for (let r = 1; r <= maxRing; r++) {
+    const p = pointAt((r - 1) * turnsPerPeriod);
     const lbl = document.createElementNS(svgNS, "text");
-    lbl.setAttribute("x", cx + 6);
-    lbl.setAttribute("y", cy - r * stepR + 12);
+    lbl.setAttribute("x", p.x + 7);
+    lbl.setAttribute("y", p.y + 12);
     lbl.setAttribute("fill", "#64748b");
     lbl.setAttribute("font-size", "10");
     lbl.textContent = `2π(${r})`;
+    lbl.style.pointerEvents = "none";
     svg.appendChild(lbl);
   }
 
-  // Noble gas closure axis (theta = 2π)
+  // Noble-gas closure reference: radial axis at θ = 0.
   const axis = document.createElementNS(svgNS, "line");
   axis.setAttribute("x1", cx);
   axis.setAttribute("y1", cy);
-  axis.setAttribute("x2", cx + maxRing * stepR + 24);
+  axis.setAttribute("x2", cx + baseRadius + radialPitch * maxRing + 24);
   axis.setAttribute("y2", cy);
   axis.setAttribute("stroke", "#38bdf8");
   axis.setAttribute("stroke-opacity", "0.45");
@@ -1552,55 +1588,33 @@ function renderPolar() {
     g: "#a855f7"
   };
 
-  // Animation: trace the path through the integer lattice in Z order
+  // Reveal the animation trace along the same Archimedean curve used by
+  // the nodes. Interpolation follows atomic-number order between adjacent nodes.
   let headPt = null;
   if (anim.active && anim.progress > 0) {
-    const posOf = (zz) => {
-      const inf = getActiveInfo(ELEMENTS[zz - 1]);
-      const th = (2 * Math.PI * inf.k) / inf.L;
-      const rd = inf.period * stepR;
-      return { period: inf.period, theta: th, rad: rd, x: cx + rd * Math.cos(th), y: cy - rd * Math.sin(th) };
-    };
-    // Point at fraction t along the step from node a to node b:
-    // along the ring within a period, spiralling outward/inward when stepping to a new ring.
-    const segPoint = (a, b, t) => {
-      if (a.period === b.period && b.theta > a.theta) {
-        const th = a.theta + (b.theta - a.theta) * t;
-        return [cx + a.rad * Math.cos(th), cy - a.rad * Math.sin(th)];
-      }
-      // Ring change: spiral smoothly (shortest angular step, radius blended)
-      let dTheta = b.theta - a.theta;
-      dTheta = ((((dTheta + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
-      const th = a.theta + dTheta * t;
-      const rd = a.rad + (b.rad - a.rad) * t;
-      return [cx + rd * Math.cos(th), cy - rd * Math.sin(th)];
-    };
+    const currentZ = Math.min(maxZ - 1, Math.max(1, Math.floor(anim.progress)));
+    const currentInfo = getActiveInfo(ELEMENTS[currentZ - 1]);
+    const nextInfo = getActiveInfo(ELEMENTS[Math.min(maxZ - 1, currentZ)]);
+    const currentTurns = turnsOf(currentInfo);
+    const nextTurns = turnsOf(nextInfo);
+    const fraction = Math.min(1, Math.max(0, anim.progress - currentZ));
+    const endTurns = anim.progress >= maxZ
+      ? turnsOf(getActiveInfo(ELEMENTS[maxZ - 1]))
+      : currentTurns + (nextTurns - currentTurns) * fraction;
+    const firstTurns = turnsOf(getActiveInfo(ELEMENTS[0]));
 
-    const pts = [];
-    const first = posOf(1);
-    pts.push([first.x, first.y]);
-    for (let i = 1; i < maxZ; i++) {
-      if (anim.progress <= i) break;
-      const e = Math.min(1, anim.progress - i);
-      const steps = Math.max(2, Math.ceil(12 * e));
-      const a = posOf(i);
-      const b = posOf(i + 1);
-      for (let j = 1; j <= steps; j++) {
-        pts.push(segPoint(a, b, (e * j) / steps));
-      }
-    }
-    headPt = pts[pts.length - 1];
+    const trace = document.createElementNS(svgNS, "path");
+    trace.setAttribute("d", pathDataTo(endTurns, 180, firstTurns));
+    trace.setAttribute("fill", "none");
+    trace.setAttribute("stroke", "#38bdf8");
+    trace.setAttribute("stroke-width", "1.9");
+    trace.setAttribute("stroke-opacity", "0.78");
+    trace.setAttribute("stroke-linecap", "round");
+    trace.setAttribute("stroke-linejoin", "round");
+    trace.style.pointerEvents = "none";
+    svg.appendChild(trace);
 
-    const path = document.createElementNS(svgNS, "polyline");
-    path.setAttribute("points", pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "));
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#38bdf8");
-    path.setAttribute("stroke-width", "1.8");
-    path.setAttribute("stroke-opacity", "0.75");
-    path.setAttribute("stroke-linejoin", "round");
-    path.setAttribute("stroke-linecap", "round");
-    path.style.pointerEvents = "none";
-    svg.appendChild(path);
+    headPt = pointAt(endTurns);
   }
 
   for (let z = 1; z <= maxZ; z++) {
@@ -1608,14 +1622,13 @@ function renderPolar() {
     const info = getActiveInfo(el);
     if (!info) continue;
 
-    // During animation, each node grows in as the path head reaches it
+    // During animation, each node grows in as the path head reaches it.
     const appear = anim.active ? Math.max(0, Math.min(1, anim.progress - (z - 1))) : 1;
     if (appear <= 0) continue;
 
-    const theta = (2 * Math.PI * info.k) / info.L;
-    const rad = info.period * stepR;
-    const x = cx + rad * Math.cos(theta);
-    const y = cy - rad * Math.sin(theta);
+    const point = pointAt(turnsOf(info));
+    const x = point.x;
+    const y = point.y;
 
     const dimmed = state.blockFilter !== "all" && info.block !== state.blockFilter;
     const g = document.createElementNS(svgNS, "g");
@@ -1640,7 +1653,7 @@ function renderPolar() {
     node.setAttribute("stroke-width", el.z === state.selectedZ || primeHl || unknownHl ? "2.2" : "1.2");
     g.appendChild(node);
     if (primeHl && unknownHl) {
-      // both highlights on one node: add the unknown ring outside the prime ring
+      // Both highlights on one node: add the unknown ring outside the prime ring.
       const outer = document.createElementNS(svgNS, "circle");
       outer.setAttribute("cx", x);
       outer.setAttribute("cy", y);
@@ -1680,8 +1693,8 @@ function renderPolar() {
   if (anim.active) {
     if (headPt) {
       const halo = document.createElementNS(svgNS, "circle");
-      halo.setAttribute("cx", headPt[0]);
-      halo.setAttribute("cy", headPt[1]);
+      halo.setAttribute("cx", headPt.x);
+      halo.setAttribute("cy", headPt.y);
       halo.setAttribute("r", 10);
       halo.setAttribute("fill", "none");
       halo.setAttribute("stroke", "#38bdf8");
@@ -1691,8 +1704,8 @@ function renderPolar() {
       svg.appendChild(halo);
 
       const dot = document.createElementNS(svgNS, "circle");
-      dot.setAttribute("cx", headPt[0]);
-      dot.setAttribute("cy", headPt[1]);
+      dot.setAttribute("cx", headPt.x);
+      dot.setAttribute("cy", headPt.y);
       dot.setAttribute("r", 3.5);
       dot.setAttribute("fill", "#ffffff");
       dot.style.pointerEvents = "none";
