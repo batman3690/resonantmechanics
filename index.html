@@ -1265,15 +1265,17 @@ function fitToViewport() {
   }
   if (!cw || !ch) return;
 
-  const padding = 8; // Small, even clearance between the artwork and box edge.
+  // Use the available stage area, not a fixed zoom ceiling. The grid is wider
+  // than most stages, so its width normally determines the scale; the height
+  // constraint prevents clipping on short/narrow viewports. Keeping the same
+  // calculation for both views also makes the grid responsive on every resize.
+  const padding = 4;
   const sx = Math.max(1, vw - padding * 2) / cw;
   const sy = Math.max(1, vh - padding * 2) / ch;
-  // Fit the complete spiral without cropping. Its outer artwork reaches the
-  // limiting viewport edge, rather than leaving the SVG's internal margin.
   const fitScale = Math.min(sx, sy);
   const newScale = state.view === "polar"
     ? Math.max(0.05, fitScale)
-    : Math.max(0.22, Math.min(1.15, fitScale));
+    : fitScale;
   state.scale = newScale;
   state.tx = (vw - cw * newScale) / 2 - bx * newScale;
   state.ty = (vh - ch * newScale) / 2 - by * newScale;
@@ -2097,21 +2099,22 @@ document.querySelectorAll("#quickNav button").forEach(btn => {
 document.getElementById("btnPrevZ").addEventListener("click", () => selectElement(state.selectedZ - 1));
 document.getElementById("btnNextZ").addEventListener("click", () => selectElement(state.selectedZ + 1));
 
-// Keep the polar lattice fitted when the actual stage dimensions change,
-// including height changes and desktop window resizing. Grid mode retains the
-// user's pan/zoom unless they explicitly press Fit.
+// Keep both views fitted and centred whenever the stage changes size. This is
+// important for the 32-column grid: its fixed intrinsic column widths are
+// scaled as a single layout to use the available viewport width without
+// changing cell geometry or disturbing the 5g alignment.
 let lastViewportSize = `${viewport.clientWidth}x${viewport.clientHeight}`;
-const refitPolarViewport = () => {
+const refitViewport = () => {
   const size = `${viewport.clientWidth}x${viewport.clientHeight}`;
   if (size === lastViewportSize) return;
   lastViewportSize = size;
-  if (state.view === "polar") fitToViewport();
+  fitToViewport();
 };
 if ("ResizeObserver" in window) {
-  const viewportResizeObserver = new ResizeObserver(refitPolarViewport);
+  const viewportResizeObserver = new ResizeObserver(refitViewport);
   viewportResizeObserver.observe(viewport);
 } else {
-  window.addEventListener("resize", refitPolarViewport);
+  window.addEventListener("resize", refitViewport);
 }
 
 // ===== Spiral unfolding animation =====
