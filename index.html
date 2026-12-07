@@ -420,6 +420,7 @@
     top: 0;
     left: 0;
     transform-origin: 0 0;
+    will-change: transform;
   }
 
   /* 32-Column Grid Styling */
@@ -1620,45 +1621,100 @@ function renderPolar() {
     g: "#a855f7"
   };
 
-  // Reveal the animation trace along the same Archimedean curve used by
-  // the nodes. Interpolation follows atomic-number order between adjacent nodes.
+  // Cache each element's exact position on the Archimedean spiral.
+  const elementTurns = new Array(maxZ + 1);
+  const elementPoints = new Array(maxZ + 1);
+  for (let z = 1; z <= maxZ; z++) {
+    const info = getActiveInfo(ELEMENTS[z - 1]);
+    elementTurns[z] = turnsOf(info);
+    elementPoints[z] = pointAt(elementTurns[z]);
+  }
+
+  // The animation follows the actual spiral between successive element
+  // positions. This is important at both ends:
+  // - it starts at the centre and reaches Z=1 along the first half-turn;
+  // - when Pyykkö ordering returns from Z=170 to Z=171, it travels backwards
+  //   along the spiral instead of drawing a shortcut across the diagram.
+  const animationPosition = Math.max(0, Math.min(maxZ, anim.progress));
+  const completedElements = Math.floor(animationPosition);
+  const fraction = animationPosition - completedElements;
+
+  const turnAtAnimationPosition = (position) => {
+    if (position <= 0) return 0;
+    const whole = Math.min(maxZ, Math.floor(position));
+    const part = position - whole;
+    const from = whole === 0 ? 0 : elementTurns[whole];
+    if (part === 0 || whole >= maxZ) return from;
+    const to = elementTurns[whole + 1];
+    return from + (to - from) * part;
+  };
+
+  const sampledSpiralPath = (endPosition) => {
+    const d = [];
+    const end = Math.max(0, Math.min(maxZ, endPosition));
+    const addSegment = (fromTurns, toTurns, firstSegment) => {
+      const span = toTurns - fromTurns;
+      const count = Math.max(1, Math.ceil(Math.abs(span) * 180));
+      for (let i = firstSegment ? 0 : 1; i <= count; i++) {
+        const p = pointAt(fromTurns + span * i / count);
+        d.push(`${i === 0 && firstSegment ? "M" : "L"}${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+      }
+    };
+
+    let fromTurns = 0;
+    let firstSegment = true;
+    const whole = Math.floor(end);
+    for (let z = 1; z <= whole; z++) {
+      const toTurns = elementTurns[z];
+      addSegment(fromTurns, toTurns, firstSegment);
+      firstSegment = false;
+      fromTurns = toTurns;
+    }
+    const part = end - whole;
+    if (part > 0 && whole < maxZ) {
+      const toTurns = fromTurns + (elementTurns[whole + 1] - fromTurns) * part;
+      addSegment(fromTurns, toTurns, firstSegment);
+    }
+    return d.join(" ");
+  };
+
   let headPt = null;
   if (anim.active && anim.progress > 0) {
-    const currentZ = Math.min(maxZ - 1, Math.max(1, Math.floor(anim.progress)));
-    const currentInfo = getActiveInfo(ELEMENTS[currentZ - 1]);
-    const nextInfo = getActiveInfo(ELEMENTS[Math.min(maxZ - 1, currentZ)]);
-    const currentTurns = turnsOf(currentInfo);
-    const nextTurns = turnsOf(nextInfo);
-    const fraction = Math.min(1, Math.max(0, anim.progress - currentZ));
-    const endTurns = anim.progress >= maxZ
-      ? turnsOf(getActiveInfo(ELEMENTS[maxZ - 1]))
-      : currentTurns + (nextTurns - currentTurns) * fraction;
-    const firstTurns = turnsOf(getActiveInfo(ELEMENTS[0]));
+    const headTurns = turnAtAnimationPosition(animationPosition);
+    headPt = pointAt(headTurns);
 
     const trace = document.createElementNS(svgNS, "path");
-    trace.setAttribute("d", pathDataTo(endTurns, 180, firstTurns));
+    trace.setAttribute("d", sampledSpiralPath(animationPosition));
     trace.setAttribute("fill", "none");
     trace.setAttribute("stroke", "#38bdf8");
-    trace.setAttribute("stroke-width", "1.9");
-    trace.setAttribute("stroke-opacity", "0.78");
+    trace.setAttribute("stroke-width", "2.2");
+    trace.setAttribute("stroke-opacity", "0.88");
     trace.setAttribute("stroke-linecap", "round");
     trace.setAttribute("stroke-linejoin", "round");
     trace.style.pointerEvents = "none";
     svg.appendChild(trace);
-
-    headPt = pointAt(endTurns);
   }
 
+  for (let z = 1; z <= maxZ; z++) {
+    const info = getActiveInfo(ELEMENTS[z - 1]);
+    elementPoints[z] = pointAt(turnsOf(info));
+  }
+
+  // Catmull-Rom segments converted to cubic Beziers. This gives the trace
+  // a continuous tangent at every element while still passing through each
+  // exact element coordinate (including the Pyykkö inward return).
   for (let z = 1; z <= maxZ; z++) {
     const el = ELEMENTS[z - 1];
     const info = getActiveInfo(el);
     if (!info) continue;
 
     // During animation, each node grows in as the path head reaches it.
-    const appear = anim.active ? Math.max(0, Math.min(1, anim.progress - (z - 1))) : 1;
-    if (appear <= 0) continue;
+    const reveal = anim.active ? Math.max(0, Math.min(1, anim.progress - (z - 1))) : 1;
+    if (reveal <= 0) continue;
+    // Smoothstep gives each newly reached node a softer, less abrupt reveal.
+    const appear = reveal * reveal * (3 - 2 * reveal);
 
-    const point = pointAt(turnsOf(info));
+    const point = elementPoints[z];
     const x = point.x;
     const y = point.y;
 
