@@ -859,8 +859,8 @@
           <button id="btnZoomIn" aria-label="Zoom in">+</button>
           <button id="btnZoomFit" data-i18n="fit">Fit</button>
           <button id="btnZoomReset">100%</button>
-          <button id="btnToggleInspector" type="button" aria-pressed="true"
-                  aria-controls="inspector" title="Hide inspector">Hide</button>
+          <button id="btnToggleInspector" class="active" type="button" aria-pressed="true"
+                  aria-controls="inspector" aria-label="Toggle inspector" title="Hide inspector">ℹ️</button>
         </div>
         <span class="gesture-hint"><span class="hint-long" data-i18n="hintL">Drag to pan · Pinch or scroll to zoom · Tap element to inspect</span><span class="hint-short" data-i18n="hintS">Drag · Pinch · Tap</span></span>
       </div>
@@ -1250,8 +1250,8 @@ btnToggleInspector.addEventListener("click", () => {
   const hidden = !inspector.hidden;
   inspector.hidden = hidden;
   workspace.classList.toggle("inspector-hidden", hidden);
-  btnToggleInspector.textContent = hidden ? "Show" : "Hide";
-  btnToggleInspector.title = hidden ? "Show" : "Hide";
+  btnToggleInspector.classList.toggle("active", !hidden);
+  btnToggleInspector.title = hidden ? "Show inspector" : "Hide inspector";
   btnToggleInspector.setAttribute("aria-pressed", String(!hidden));
 
   // Refit after the workspace has reflowed into its new width.
