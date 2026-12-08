@@ -314,6 +314,11 @@
     align-items: start;
   }
 
+  /* When the inspector is hidden, let the stage occupy the full workspace. */
+  .workspace.inspector-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   @media (max-width: 800px) {
     .workspace {
       grid-template-columns: minmax(0, 1fr);
@@ -395,6 +400,14 @@
 
   .viewport:active {
     cursor: grabbing;
+  }
+
+  /* Give the table a little more vertical room when it has the full width. */
+  @media (min-width: 801px) {
+    .workspace.inspector-hidden .viewport {
+      height: 82vh;
+      max-height: 850px;
+    }
   }
 
   @media (max-width: 640px) {
@@ -846,6 +859,8 @@
           <button id="btnZoomIn" aria-label="Zoom in">+</button>
           <button id="btnZoomFit" data-i18n="fit">Fit</button>
           <button id="btnZoomReset">100%</button>
+          <button id="btnToggleInspector" type="button" aria-pressed="true"
+                  aria-controls="inspector" title="Hide inspector">Hide Inspector</button>
         </div>
         <span class="gesture-hint"><span class="hint-long" data-i18n="hintL">Drag to pan · Pinch or scroll to zoom · Tap element to inspect</span><span class="hint-short" data-i18n="hintS">Drag · Pinch · Tap</span></span>
       </div>
@@ -1227,6 +1242,21 @@ const ANIM_BASE_RATE = 10; // lattice steps (Z) per second at 1x
 const viewport = document.getElementById("viewport");
 const transformLayer = document.getElementById("transformLayer");
 const zoomReadout = document.getElementById("zoomReadout");
+const workspace = document.querySelector(".workspace");
+const inspector = document.getElementById("inspector");
+const btnToggleInspector = document.getElementById("btnToggleInspector");
+
+btnToggleInspector.addEventListener("click", () => {
+  const hidden = !inspector.hidden;
+  inspector.hidden = hidden;
+  workspace.classList.toggle("inspector-hidden", hidden);
+  btnToggleInspector.textContent = hidden ? "Show Inspector" : "Hide Inspector";
+  btnToggleInspector.title = hidden ? "Show inspector" : "Hide inspector";
+  btnToggleInspector.setAttribute("aria-pressed", String(!hidden));
+
+  // Refit after the workspace has reflowed into its new width.
+  requestAnimationFrame(() => requestAnimationFrame(fitToViewport));
+});
 
 function applyTransform() {
   transformLayer.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
@@ -2113,6 +2143,7 @@ const refitViewport = () => {
 if ("ResizeObserver" in window) {
   const viewportResizeObserver = new ResizeObserver(refitViewport);
   viewportResizeObserver.observe(viewport);
+  viewportResizeObserver.observe(document.querySelector(".stage-card"));
 } else {
   window.addEventListener("resize", refitViewport);
 }
