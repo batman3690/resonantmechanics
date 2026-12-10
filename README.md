@@ -5,11 +5,8 @@
 [Extended Periodic Table & 2πn Polar Lattice](https://batman3690.github.io/resonantmechanics/)<br />
 
 
-
-
-
-
-![App Screenshot](./Resonant%20Mechanics.png)
+![App Screenshot](./Resonant%20Mechanics.png)<br />
+![App Screenshot](./Physical%20Examples.png)
 
 
 
